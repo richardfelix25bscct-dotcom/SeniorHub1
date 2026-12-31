@@ -56,8 +56,8 @@ class _SeniorHubAppState extends State<SeniorHubApp> {
         return MaterialApp(
           title: AppConstants.appName,
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
+          theme: controller.highContrast ? AppTheme.lightHighContrast : AppTheme.light,
+          darkTheme: controller.highContrast ? AppTheme.darkHighContrast : AppTheme.dark,
           themeMode: controller.themeMode,
           onGenerateRoute: (routeSettings) => AppRoutes.onGenerateRoute(
             routeSettings,

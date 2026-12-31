@@ -219,19 +219,91 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onSelectionChanged: (v) => controller.setThemeMode(v.first),
                       ),
                       const SizedBox(height: 18),
-                      Text(s.textSizeLabel, style: Theme.of(context).textTheme.titleMedium),
-                      const SizedBox(height: 10),
-                      SegmentedButton<double>(
-                        segments: AppConstants.textScaleOptions
-                            .map(
-                              (scale) => ButtonSegment<double>(
-                                value: scale,
-                                label: Text(s.textScaleName(scale)),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(s.highContrastTitle, style: Theme.of(context).textTheme.titleMedium),
+                        subtitle: Text(s.highContrastSubtitle),
+                        value: controller.highContrast,
+                        onChanged: controller.setHighContrast,
+                      ),
+                      const Divider(height: 24),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(s.textSizeLabel, style: Theme.of(context).textTheme.titleMedium),
+                          ),
+                          Text(
+                            s.textScaleName(profile.textScale),
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Semantics(
+                            button: true,
+                            label: s.decreaseTextSize,
+                            child: IconButton.outlined(
+                              tooltip: s.decreaseTextSize,
+                              onPressed: profile.textScale > AppConstants.minTextScale
+                                  ? () => controller.setTextScale(profile.textScale - AppConstants.textScaleStep)
+                                  : null,
+                              icon: const Text('A-', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                            ),
+                          ),
+                          Expanded(
+                            child: Slider(
+                              min: AppConstants.minTextScale,
+                              max: AppConstants.maxTextScale,
+                              divisions: 5,
+                              value: profile.textScale.clamp(
+                                AppConstants.minTextScale,
+                                AppConstants.maxTextScale,
                               ),
-                            )
-                            .toList(),
-                        selected: {profile.textScale},
-                        onSelectionChanged: (v) => controller.setTextScale(v.first),
+                              label: '${(profile.textScale * 100).round()}%',
+                              onChanged: controller.setTextScale,
+                            ),
+                          ),
+                          Semantics(
+                            button: true,
+                            label: s.increaseTextSize,
+                            child: IconButton.outlined(
+                              tooltip: s.increaseTextSize,
+                              onPressed: profile.textScale < AppConstants.maxTextScale
+                                  ? () => controller.setTextScale(profile.textScale + AppConstants.textScaleStep)
+                                  : null,
+                              icon: const Text('A+', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              s.textPreviewLabel,
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: Theme.of(context).colorScheme.primary,
+                                  ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(s.textPreviewSample, style: Theme.of(context).textTheme.bodyLarge),
+                          ],
+                        ),
                       ),
                     ],
                   ),

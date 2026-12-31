@@ -166,7 +166,6 @@ void main() {
       expect(find.text('Welcome, Margaret'), findsOneWidget);
       expect(find.text('Your guide to senior benefits'), findsOneWidget);
       expect(find.text('Government Schemes'), findsOneWidget);
-      expect(find.text('Eligibility Checker'), findsOneWidget);
       expect(find.text('Documents'), findsWidgets);
       expect(find.text('Favourites'), findsWidgets);
 
@@ -176,8 +175,12 @@ void main() {
 
       await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Home')));
       await tester.pumpAndSettle();
-      await tester.drag(find.byType(ListView).first, const Offset(0, -200));
-      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Eligibility Checker'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Eligibility Checker'), findsOneWidget);
       await tester.tap(find.text('Eligibility Checker'));
       await tester.pumpAndSettle();
       expect(find.text('Find schemes you may qualify for'), findsOneWidget);
@@ -349,6 +352,55 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('முதியோர் மாதாந்திர ஓய்வூதியத் திட்டம்'), findsOneWidget);
       expect(find.widgetWithText(FilterChip, 'ஓய்வூதியம்'), findsOneWidget);
+    });
+
+    test('Persists high contrast mode and clamps adjustable text scale', () async {
+      final controller = await _createController();
+      expect(controller.highContrast, isFalse);
+      await controller.setHighContrast(true);
+      expect(controller.highContrast, isTrue);
+
+      await controller.setTextScale(1.4);
+      expect(controller.textScale, 1.4);
+      await controller.setTextScale(2.5);
+      expect(controller.textScale, 1.5);
+      await controller.setTextScale(0.5);
+      expect(controller.textScale, 1.0);
+    });
+
+    testWidgets('Toggles High Contrast and scales text cleanly without overflow', (tester) async {
+      final controller = await _createController();
+      await tester.pumpWidget(SeniorHubApp(controller: controller));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Settings & Accessibility'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('High Contrast Mode'));
+      await tester.pumpAndSettle();
+      expect(controller.highContrast, isTrue);
+
+      await tester.scrollUntilVisible(
+        find.byTooltip('Increase text size'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.byTooltip('Increase text size'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Increase text size'));
+      await tester.pumpAndSettle();
+      expect(controller.textScale, 1.2);
+      expect(find.text('Live Preview'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      final navBar = find.byType(NavigationBar);
+      for (final label in ['Home', 'Schemes', 'Eligibility', 'Documents', 'Favourites']) {
+        await tester.tap(find.descendant(of: navBar, matching: find.text(label)));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
     });
   });
 }

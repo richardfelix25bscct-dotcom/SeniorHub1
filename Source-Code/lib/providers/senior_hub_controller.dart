@@ -111,6 +111,7 @@ class SeniorHubController extends ChangeNotifier {
   AppStrings get strings => AppStrings.of(languageCode);
 
   double get textScale => _profile.textScale;
+  bool get highContrast => _profile.highContrast;
 
   EmergencyContact? get primaryContact {
     if (_contacts.isEmpty) return null;
@@ -256,7 +257,12 @@ class SeniorHubController extends ChangeNotifier {
   }
 
   Future<void> setTextScale(double scale) async {
-    await updateProfile(_profile.copyWith(textScale: scale));
+    final clamped = scale.clamp(1.0, 1.5);
+    await updateProfile(_profile.copyWith(textScale: double.parse(clamped.toStringAsFixed(2))));
+  }
+
+  Future<void> setHighContrast(bool enabled) async {
+    await updateProfile(_profile.copyWith(highContrast: enabled));
   }
 
   Future<void> setCaregiverPin(String pin) async {

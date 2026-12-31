@@ -13,6 +13,7 @@ class SeniorProfile {
     this.themeMode = 'system',
     this.languageCode = 'en',
     this.textScale = 1.0,
+    this.highContrast = false,
     this.caregiverPinHash,
     required this.updatedAt,
   });
@@ -28,6 +29,7 @@ class SeniorProfile {
   final String themeMode;
   final String languageCode;
   final double textScale;
+  final bool highContrast;
   final String? caregiverPinHash;
   final DateTime updatedAt;
 
@@ -51,6 +53,7 @@ class SeniorProfile {
     String? themeMode,
     String? languageCode,
     double? textScale,
+    bool? highContrast,
     String? caregiverPinHash,
     bool clearCaregiverPin = false,
     DateTime? updatedAt,
@@ -67,6 +70,7 @@ class SeniorProfile {
       themeMode: themeMode ?? this.themeMode,
       languageCode: languageCode ?? this.languageCode,
       textScale: textScale ?? this.textScale,
+      highContrast: highContrast ?? this.highContrast,
       caregiverPinHash: clearCaregiverPin ? null : (caregiverPinHash ?? this.caregiverPinHash),
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -84,6 +88,7 @@ class SeniorProfile {
         'themeMode': themeMode,
         'languageCode': languageCode,
         'textScale': textScale,
+        'highContrast': highContrast,
         'caregiverPinHash': caregiverPinHash,
         'updatedAt': updatedAt.toIso8601String(),
       };
@@ -100,6 +105,7 @@ class SeniorProfile {
         themeMode: json['themeMode'] as String? ?? 'system',
         languageCode: json['languageCode'] as String? ?? 'en',
         textScale: (json['textScale'] as num?)?.toDouble() ?? 1.0,
+        highContrast: json['highContrast'] as bool? ?? false,
         caregiverPinHash: json['caregiverPinHash'] as String?,
         updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ?? DateTime.now(),
       );
@@ -116,6 +122,7 @@ class SeniorProfile {
         themeMode: 'system',
         languageCode: 'en',
         textScale: 1.0,
+        highContrast: false,
         updatedAt: DateTime.now(),
       );
 }

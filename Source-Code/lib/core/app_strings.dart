@@ -216,21 +216,28 @@ class AppStrings {
   String get themeLight => isTamil ? 'வெளிச்சம்' : 'Light';
   String get themeDark => isTamil ? 'இருள்' : 'Dark';
   String get textSizeLabel => isTamil ? 'எழுத்து அளவு' : 'Text Size';
+  String get decreaseTextSize => isTamil ? 'எழுத்து அளவைக் குறை' : 'Decrease text size';
+  String get increaseTextSize => isTamil ? 'எழுத்து அளவை அதிகரி' : 'Increase text size';
+  String get textPreviewLabel => isTamil ? 'மாதிரி உரை' : 'Live Preview';
+  String get textPreviewSample => isTamil
+      ? 'SeniorHub மூலம் உங்கள் நலத் திட்டங்களை எளிதாகப் படிக்கவும்.'
+      : 'Easy-to-read text helps you browse senior benefits comfortably.';
+  String get highContrastTitle => isTamil ? 'உயர் மாறுபாடு (High Contrast)' : 'High Contrast Mode';
+  String get highContrastSubtitle => isTamil
+      ? 'எளிதாகப் படிக்க அடர் எழுத்துகளும் தடிமனான எல்லைகளும்.'
+      : 'Stronger borders and sharper colors for easier reading.';
   String textScaleName(double scale) {
+    final pct = (scale * 100).round();
     if (isTamil) {
-      return switch (scale) {
-        1.0 => 'சாதாரணம்',
-        1.15 => 'பெரியது',
-        1.3 => 'மிகப் பெரியது',
-        _ => '${scale}x',
-      };
+      if (scale <= 1.02) return 'சாதாரணம் ($pct%)';
+      if (scale <= 1.2) return 'பெரியது ($pct%)';
+      if (scale <= 1.38) return 'மிகப் பெரியது ($pct%)';
+      return 'அதிகபட்சம் ($pct%)';
     }
-    return switch (scale) {
-      1.0 => 'Standard',
-      1.15 => 'Large',
-      1.3 => 'Extra Large',
-      _ => '${scale}x',
-    };
+    if (scale <= 1.02) return 'Standard ($pct%)';
+    if (scale <= 1.2) return 'Large ($pct%)';
+    if (scale <= 1.38) return 'Extra Large ($pct%)';
+    return 'Maximum ($pct%)';
   }
 
   String get profileSection => isTamil ? 'சுயவிவரம் & மருத்துவ அடையாளம்' : 'Profile & Medical ID';

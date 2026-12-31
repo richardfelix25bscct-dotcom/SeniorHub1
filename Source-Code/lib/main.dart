@@ -1,13 +1,21 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'providers/senior_hub_controller.dart';
 import 'services/local_storage_service.dart';
+import 'services/senior_hub_database.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final storage = await LocalStorageService.create();
-  final controller = SeniorHubController(storage: storage);
+  // Use SQLite on native mobile/desktop platforms; gracefully fall back to
+  // SharedPreferences when running in Web browsers.
+  final database = kIsWeb ? null : await SeniorHubDatabase.open();
+  final controller = SeniorHubController(
+    storage: storage,
+    database: database,
+  );
   await controller.initialize();
   runApp(SeniorHubApp(controller: controller));
 }

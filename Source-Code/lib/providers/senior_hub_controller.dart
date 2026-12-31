@@ -13,6 +13,7 @@ import '../models/senior_profile.dart';
 import '../services/local_storage_service.dart';
 import '../services/repositories.dart';
 import '../services/seed_data_service.dart';
+import '../services/senior_hub_database.dart';
 import '../utils/date_formatters.dart';
 import '../utils/validators.dart';
 
@@ -37,6 +38,7 @@ class ScheduledDoseItem {
 class SeniorHubController extends ChangeNotifier {
   SeniorHubController({
     required LocalStorageService storage,
+    SeniorHubDatabase? database,
     ProfileRepository? profileRepo,
     MedicationRepository? medicationRepo,
     AppointmentRepository? appointmentRepo,
@@ -45,6 +47,8 @@ class SeniorHubController extends ChangeNotifier {
     GuideRepository? guideRepo,
     SchemeRepository? schemeRepo,
   })  : _storage = storage,
+        // ignore: prefer_initializing_formals
+        _database = database,
         _profileRepo = profileRepo ?? LocalProfileRepository(storage),
         _medicationRepo = medicationRepo ?? LocalMedicationRepository(storage),
         _appointmentRepo = appointmentRepo ?? LocalAppointmentRepository(storage),
@@ -58,6 +62,7 @@ class SeniorHubController extends ChangeNotifier {
   }
 
   final LocalStorageService _storage;
+  final SeniorHubDatabase? _database;
   final ProfileRepository _profileRepo;
   final MedicationRepository _medicationRepo;
   final AppointmentRepository _appointmentRepo;
@@ -237,9 +242,41 @@ class SeniorHubController extends ChangeNotifier {
     _appointments = _appointmentRepo.load();
     _checkIns = _checkInRepo.load();
     _contacts = _contactRepo.load()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-    _favouriteSchemeIds = _schemeRepo.loadFavouriteIds().toSet();
-    _completedDocKeys = _schemeRepo.loadCompletedDocuments().toSet();
+
+    final db = _database;
+    if (db != null) {
+      await _loadFromDatabase(db);
+    } else {
+      _favouriteSchemeIds = _schemeRepo.loadFavouriteIds().toSet();
+      _completedDocKeys = _schemeRepo.loadCompletedDocuments().toSet();
+    }
     notifyListeners();
+  }
+
+  Future<void> _loadFromDatabase(SeniorHubDatabase db) async {
+    final cachedSchemes = await db.getCachedSchemes();
+    if (cachedSchemes.isEmpty) {
+      _schemes = SeedDataService.schemes();
+      await db.cacheSchemes(_schemes);
+    } else {
+      _schemes = cachedSchemes;
+    }
+
+    _favouriteSchemeIds = (await db.getFavouriteIds()).toSet();
+    _completedDocKeys = await db.getCompletedDocuments();
+
+    // Restore language and accessibility preferences from SQLite.
+    final lang = await db.getPreference(DbPrefKeys.languageCode);
+    final theme = await db.getPreference(DbPrefKeys.themeMode);
+    final scaleStr = await db.getPreference(DbPrefKeys.textScale);
+    final contrastStr = await db.getPreference(DbPrefKeys.highContrast);
+
+    _profile = _profile.copyWith(
+      languageCode: lang ?? _profile.languageCode,
+      themeMode: theme ?? _profile.themeMode,
+      textScale: double.tryParse(scaleStr ?? '') ?? _profile.textScale,
+      highContrast: contrastStr != null ? contrastStr == 'true' : _profile.highContrast,
+    );
   }
 
   Future<void> _seedDefaults() async {
@@ -250,6 +287,7 @@ class SeniorHubController extends ChangeNotifier {
     _appointments = SeedDataService.appointments(now);
     _checkIns = SeedDataService.checkIns(now);
     _contacts = SeedDataService.contacts();
+    _schemes = SeedDataService.schemes();
     _favouriteSchemeIds = {};
     _completedDocKeys = {};
     _caregiverUnlocked = false;
@@ -262,6 +300,18 @@ class SeniorHubController extends ChangeNotifier {
     await _contactRepo.save(_contacts);
     await _schemeRepo.saveFavouriteIds([]);
     await _schemeRepo.saveCompletedDocuments([]);
+
+    final db = _database;
+    if (db != null) {
+      await db.cacheSchemes(_schemes);
+      await db.clearFavourites();
+      await db.clearCompletedDocuments();
+      await db.setPreference(DbPrefKeys.languageCode, _profile.languageCode);
+      await db.setPreference(DbPrefKeys.themeMode, _profile.themeMode);
+      await db.setPreference(DbPrefKeys.textScale, _profile.textScale.toString());
+      await db.setPreference(DbPrefKeys.highContrast, _profile.highContrast.toString());
+    }
+
     await _storage.setBool(StorageKeys.seeded, true);
     notifyListeners();
   }
@@ -279,20 +329,24 @@ class SeniorHubController extends ChangeNotifier {
   }
 
   Future<void> setThemeMode(String mode) async {
+    await _database?.setPreference(DbPrefKeys.themeMode, mode);
     await updateProfile(_profile.copyWith(themeMode: mode));
   }
 
   Future<void> setLanguageCode(String code) async {
     final normalized = code == 'ta' ? 'ta' : 'en';
+    await _database?.setPreference(DbPrefKeys.languageCode, normalized);
     await updateProfile(_profile.copyWith(languageCode: normalized));
   }
 
   Future<void> setTextScale(double scale) async {
-    final clamped = scale.clamp(1.0, 1.5);
-    await updateProfile(_profile.copyWith(textScale: double.parse(clamped.toStringAsFixed(2))));
+    final clamped = double.parse(scale.clamp(1.0, 1.5).toStringAsFixed(2));
+    await _database?.setPreference(DbPrefKeys.textScale, clamped.toString());
+    await updateProfile(_profile.copyWith(textScale: clamped));
   }
 
   Future<void> setHighContrast(bool enabled) async {
+    await _database?.setPreference(DbPrefKeys.highContrast, enabled.toString());
     await updateProfile(_profile.copyWith(highContrast: enabled));
   }
 
@@ -589,36 +643,46 @@ class SeniorHubController extends ChangeNotifier {
 
   Future<void> toggleFavouriteScheme(String schemeId) async {
     final next = Set<String>.from(_favouriteSchemeIds);
+    final bool isNowFav;
     if (next.contains(schemeId)) {
       next.remove(schemeId);
+      isNowFav = false;
     } else {
       next.add(schemeId);
+      isNowFav = true;
     }
     _favouriteSchemeIds = next;
+    await _database?.setFavourite(schemeId, isNowFav);
     await _schemeRepo.saveFavouriteIds(_favouriteSchemeIds.toList());
     notifyListeners();
   }
 
   Future<void> clearAllFavourites() async {
     _favouriteSchemeIds = {};
+    await _database?.clearFavourites();
     await _schemeRepo.saveFavouriteIds([]);
     notifyListeners();
   }
 
   Future<void> toggleDocumentCompleted(String docKey) async {
     final next = Set<String>.from(_completedDocKeys);
+    final bool isNowCompleted;
     if (next.contains(docKey)) {
       next.remove(docKey);
+      isNowCompleted = false;
     } else {
       next.add(docKey);
+      isNowCompleted = true;
     }
     _completedDocKeys = next;
+    await _database?.setDocumentCompleted(docKey, isNowCompleted);
     await _schemeRepo.saveCompletedDocuments(_completedDocKeys.toList());
     notifyListeners();
   }
 
   Future<void> resetCompletedDocuments() async {
     _completedDocKeys = {};
+    await _database?.clearCompletedDocuments();
     await _schemeRepo.saveCompletedDocuments([]);
     notifyListeners();
   }

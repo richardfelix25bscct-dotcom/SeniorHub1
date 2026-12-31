@@ -1,79 +1,140 @@
 # SeniorHub
 
-> **Platform:** Android & Web (Flutter)  
+> **Primary App:** Flutter (Android & Web) — `Source-Code/`  
+> **Companion Client:** React Native + Expo + TypeScript (EAS Build ready) — `SeniorHub-Expo/`  
+> **Backend API:** Modular Python FastAPI — `backend/`  
+> **Database & Auth:** SQLite (offline) + Supabase PostgreSQL & Auth (RLS) — `supabase/`  
 > **Package ID:** `com.example.senior_hub`  
-> **Status:** Working Offline-First MVP
+> **Version:** `1.0.0+1`
 
 ---
 
-## Description
+## Overview
 
-SeniorHub is an accessible, offline-first Flutter companion app designed to help older adults and family caregivers stay on top of daily care routines.  
-It brings together a calm Today dashboard, medication tracking, appointment scheduling, daily wellness check-ins, emergency contacts with a Medical ID card, and readable offline care guides.  
-Built on Material 3 with high-contrast light/dark themes, large touch targets (`52dp` minimum), and adjustable text scaling (`Standard`, `Large`, `Extra Large`), SeniorHub keeps everyday navigation simple and stress-free.  
-All data persists locally using `shared_preferences` so the app works reliably offline without requiring a login or backend.  
-An optional 4-digit Caregiver PIN helps guard medication, appointment, and contact edits against accidental taps.
+SeniorHub is an accessible, bilingual (**English & Tamil / தமிழ்**) mobile application designed to help older adults and caregivers discover government schemes, verify eligibility, track required documents, save favourite schemes, and access emergency/Medical ID information—both online and completely offline.
 
 ---
 
-## Technology Used
+## Repository Structure
 
-| Category | Technology / Tool |
-|---|---|
-| **Framework & Language** | Flutter `3.50.3`, Dart `3.14.3` |
-| **UI & Design** | `material_ui: ^1.14.0` (Material 3, light/dark themes, text scaling) |
-| **State Management** | `ChangeNotifier` (`SeniorHubController`) + `ListenableBuilder` |
-| **Local Storage** | `shared_preferences: ^2.5.3` (JSON collections, offline-first) |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` (`flutter_lints: ^6.0.0`) |
+```text
+.
+├── Source-Code/        # Primary Flutter app (Material 3, SQLite, Supabase Auth, EN/TA)
+├── SeniorHub-Expo/     # React Native + Expo + TypeScript client (EAS APK/AAB configured)
+├── backend/            # Modular Python FastAPI REST API + pytest suite
+├── supabase/           # PostgreSQL migration, RLS policies & bilingual seed SQL
+├── apk/                # Generated Flutter release APK & AAB output folder
+├── assets/             # Screenshots & documentation images
+├── .agents/            # Commit progression changelog builder skill
+├── setup/              # Template scaffolding & workflow docs
+├── CHANGELOG.md        # Commit-by-commit progression history
+└── README.md           # Project overview, setup, and release guide
+```
 
 ---
 
 ## Key Features
 
-- **Today Dashboard:** Greeting header, one-tap Emergency & Medical ID banner, daily medication progress bar, next due dose, daily check-in status, and next appointment.
-- **Medications & Dose Logs:** Add/edit/pause/delete medications, log doses as `Taken` or `Skipped` with automatic refill count updates, and filterable dose history.
-- **Care Schedule & Daily Check-In:** Upcoming/past appointments with detail view and completion controls, plus mood/energy check-ins, optional vitals (BP, blood sugar, weight), and a 7-day mood overview.
-- **Help, Contacts & Care Guides:** Trusted caregiver/doctor/pharmacy contacts with one-tap copy, Medical ID card modal, and searchable offline safety/wellness guides.
-- **Accessibility & Caregiver Mode:** System/Light/Dark appearance switcher, adjustable text size multiplier, editable profile/Medical ID, optional 4-digit Caregiver PIN guard, and demo data reset.
+- **Home Dashboard:** Personalized bilingual greeting, hero intro, large touch-target navigation cards (`Government Schemes`, `Eligibility Checker`, `Documents`, `Favourites`), and Emergency & Medical ID banner.
+- **Government Schemes:** Reusable cards across **Pension**, **Health-Care**, **Travel**, and **Other Benefits** with multi-word bilingual search, category filters, full scheme detail pages (department, description, benefits, eligibility, conditions, required documents, copyable official links), and undoable favourites.
+- **Eligibility Checker:** Interactive age and criteria screening returning `Potentially Suitable Schemes` and `May Need Extra Criteria` with clear unmet-criterion explanations.
+- **Documents Checklist:** Global readiness bar + `By Document` / `By Scheme` views, synced directly with Scheme Details, with reset confirmation.
+- **Favourites:** Saved schemes list with heart toggle, explicit `Remove`, `Undo` snackbar, and `Clear All` confirmation.
+- **Accessibility & Language:** English ↔ Tamil (`தமிழ்`) switcher, High Contrast Mode (light & dark), adjustable text size (`100%`–`150%`) with live preview, `56dp` minimum touch targets, and screen-reader semantics.
+- **Offline Storage & Cloud Sync:** Local **SQLite** (`sqflite`) persistence on mobile/desktop (Web fallback via `SharedPreferences`), plus optional **Supabase Auth & PostgreSQL** sync with Row Level Security (RLS).
 
 ---
 
-## Project Structure
+## Environment Variables (Security Checklist)
 
-```text
-.
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK/AAB output directory
-├── assets/
-│   └── screenshots/    # App screenshots for documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Template scaffolding & workflow instructions
-├── CHANGELOG.md        # Commit-by-commit progression history
-└── README.md           # Project overview
-```
+| Layer | File | Variables | Secret? |
+|---|---|---|---|
+| **Flutter (`Source-Code/`)** | `.env.example` (`--dart-define`) | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | **Public only** — `service_role` & `sb_secret_` are rejected at runtime |
+| **Expo (`SeniorHub-Expo/`)** | `.env.example` (`.env` / EAS Env) | `EXPO_PUBLIC_APP_ENV`, `EXPO_PUBLIC_API_URL`, optional `EXPO_PUBLIC_SUPABASE_URL` & `EXPO_PUBLIC_SUPABASE_ANON_KEY` | **Public only** |
+| **FastAPI (`backend/`)** | `.env.example` (`.env` gitignored) | `SENIORHUB_APP_NAME`, `SENIORHUB_APP_VERSION`, `SENIORHUB_ENVIRONMENT`, `SENIORHUB_DEBUG`, `SENIORHUB_API_PREFIX`, `SENIORHUB_CORS_ORIGINS`, `SENIORHUB_SUPABASE_URL`, `SENIORHUB_SUPABASE_ANON_KEY`, `SENIORHUB_SUPABASE_SERVICE_ROLE_KEY` | **`service_role` is server-only** |
+
+All real `.env` / `.env.*` files (except `.env.example`) are ignored by the root `.gitignore`.
 
 ---
 
-## Getting Started (How to Run)
+## Installation & Running
 
+### 1. Flutter App (`Source-Code/`)
 ```powershell
 cd Source-Code
 flutter pub get
-flutter run -d chrome --web-port=8080   # Quick web preview
-flutter run                              # Connected Android device / emulator
+flutter analyze --no-pub
+flutter test --no-pub
+flutter run                                # Android device / emulator
+flutter run -d chrome --web-port=8080      # Web preview
+
+# Optional: enable Supabase cloud sign-in (PUBLIC anon/publishable key ONLY)
+flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
 ```
 
-### Build Release APK / AAB
+### 2. FastAPI Backend (`backend/`) — Requires Python 3.11+
+```powershell
+cd backend
+Copy-Item .env.example .env                # Configure CORS & optional Supabase keys
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+pytest -v
+uvicorn app.main:app --reload --port 8000  # OpenAPI docs at http://localhost:8000/docs
+```
+
+### 3. Supabase Database (`supabase/`)
+1. Run `supabase/migrations/20261231000001_seniorhub_schema.sql` in the SQL Editor (or `supabase db push`).
+2. Run `supabase/seed.sql` to populate the 8 bilingual sample schemes, documents, and links.
+3. Enable Email/Password under **Authentication → Providers**.
+
+### 4. React Native + Expo Client (`SeniorHub-Expo/`) — Requires Node.js LTS
+```powershell
+cd SeniorHub-Expo
+Copy-Item .env.example .env                # Set EXPO_PUBLIC_API_URL
+npm install
+npx expo install --fix
+npm run doctor
+npm run typecheck
+npm start
+```
+
+---
+
+## Android Release Builds (APK & AAB)
+
+### A. Flutter Local Release Build (`Source-Code/`)
 ```powershell
 cd Source-Code
 flutter build apk --release
 flutter build appbundle --release
+Copy-Item build\app\outputs\flutter-apk\app-release.apk ..\apk\senior_hub-1.0.0.apk
+Copy-Item build\app\outputs\bundle\release\app-release.aab ..\apk\senior_hub-1.0.0.aab
 ```
-Copy generated files into `apk/senior_hub-1.0.0.apk` and `apk/senior_hub-1.0.0.aab`.
+
+### B. Expo EAS Cloud Build (`SeniorHub-Expo/`)
+Profiles are pre-configured in `SeniorHub-Expo/eas.json`:
+- `development`: internal dev-client APK (`npm run build:dev`)
+- `preview`: installable Android **APK** (`npm run build:apk`)
+- `production`: Play Store Android **AAB** (`npm run build:aab`)
+
+```powershell
+cd SeniorHub-Expo
+npm install -g eas-cli
+eas login
+eas init
+eas env:create --scope project --name EXPO_PUBLIC_API_URL --value https://api.yourdomain.com --environment production
+npm run build:apk
+npm run build:aab
+```
 
 ---
 
-## Limitations & Future Scope
+## Pre-Release Requirements Checklist
 
-- **Current Limitations:** Offline-first single-device storage with sample seeded data; phone numbers use clipboard copy instead of direct dialer launch; no scheduled OS push notifications or cloud sync yet.
-- **Future Enhancements:** Add `url_launcher` for direct `tel:`/`sms:` SOS calls, `flutter_local_notifications` for dose reminders, and backend API sync for multi-device caregiver pairing.
+- [ ] Replace placeholder package ID `com.example.senior_hub` with your unique reverse-domain ID before store submission.
+- [ ] Configure a production Android upload keystore (current local Flutter release uses debug signing config).
+- [ ] Replace sample schemes, departments, and `https://example.gov/...` URLs with verified official government portals.
+- [ ] Configure production HTTPS backend URL (`SENIORHUB_CORS_ORIGINS` restricted to real origins; `SENIORHUB_DEBUG=false`).
+- [ ] Set `EXPO_PUBLIC_API_URL` via `eas env:create` (or `--dart-define` for Flutter) with **public keys only**.
+- [ ] Add custom app icon (`assets/icon.png` / adaptive icon) and store screenshots before publishing.

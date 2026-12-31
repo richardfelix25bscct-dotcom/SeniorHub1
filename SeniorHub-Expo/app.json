@@ -6,11 +6,20 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "seniorhub",
+    "newArchEnabled": true,
     "android": {
-      "package": "com.example.senior_hub"
+      "package": "com.example.senior_hub",
+      "versionCode": 1,
+      "edgeToEdgeEnabled": true,
+      "permissions": [
+        "android.permission.INTERNET"
+      ]
     },
     "web": {
       "bundler": "metro"
+    },
+    "extra": {
+      "appEnvironment": "production"
     }
   }
 }

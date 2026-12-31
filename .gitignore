@@ -24,3 +24,6 @@ Source-Code/.env.*
 backend/.env
 backend/.env.*
 !backend/.env.example
+SeniorHub-Expo/.env
+SeniorHub-Expo/.env.*
+!SeniorHub-Expo/.env.example

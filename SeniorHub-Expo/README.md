@@ -1,32 +1,46 @@
-# SeniorHub-Expo (Optional Minimal Config)
+# SeniorHub-Expo (React Native + Expo + TypeScript)
 
-Minimal React Native + Expo + TypeScript configuration mirroring the primary Flutter app in `../Source-Code/`.
-The primary, tested SeniorHub implementation remains in `../Source-Code/` (Flutter `3.50.3` / Dart `3.14.3`).
+React Native + Expo + TypeScript client connected to the modular **FastAPI** backend (`../backend/`), with bilingual (`en` / `ta`) support, loading indicators, structured error messages, `Retry` controls, and automatic **AsyncStorage + bundled offline fallback**.
 
-## Status
+## FastAPI Integration
 
-- **Config & shell only:** No packages are installed yet because **Node.js / npm is not installed on this machine**.
-- **Lean dependencies:** Only core Expo (`expo`, `expo-status-bar`), React/React Native, `react-native-safe-area-context`, and `@react-native-async-storage/async-storage` (offline-first equivalent of `shared_preferences`). No extra UI, navigation, or icon packages added.
+| Screen | Endpoint | Offline Fallback |
+|---|---|---|
+| `SchemesScreen` | `GET /api/v1/schemes?category=&q=&lang=` | Cached `AsyncStorage` list → bundled sample schemes |
+| `SchemeDetailScreen` | `GET /api/v1/schemes/{id}?lang=` | Cached `AsyncStorage` detail → bundled sample detail (4xx errors surfaced directly) |
+| `EligibilityScreen` | `POST /api/v1/eligibility/check` | Local rule evaluation on cached/bundled schemes (4xx validation errors surfaced directly) |
 
-## Setup Once Node.js LTS Is Installed
+## Setup (Requires Node.js LTS)
 
 ```powershell
 cd SeniorHub-Expo
+Copy-Item .env.example .env    # Set EXPO_PUBLIC_API_URL (10.0.2.2:8000 on Android emulator)
 npm install
-npx expo install --fix     # Align exact SDK 58 pinned peer versions
-npx expo-doctor
+npx expo install --fix
 npm run typecheck
 npm start
 ```
 
-## Optional Web Support (Only If Needed)
+> **Security:** Only the public API base URL (`EXPO_PUBLIC_API_URL`) belongs in `.env`. Never put Supabase `service_role` keys or backend secrets inside the mobile app.
 
-```powershell
-npx expo install react-native-web react-dom
-npm run web
+## Project Structure
+
+```text
+SeniorHub-Expo/
+├── App.tsx                       # 4-tab shell (Home, Schemes, Eligibility, Settings)
+├── .env.example                  # EXPO_PUBLIC_API_URL template
+└── src/
+    ├── config/apiConfig.ts       # Base URL & timeout configuration
+    ├── types/api.ts              # Strict TypeScript interfaces matching FastAPI schemas
+    ├── data/offlineFallback.ts   # Bundled sample schemes & local eligibility evaluator
+    ├── services/
+    │   ├── offlineCache.ts       # AsyncStorage caching layer
+    │   └── seniorHubApi.ts       # fetch client with timeout, error envelope parsing & fallback
+    ├── components/
+    │   ├── StatusBanner.tsx      # Loading / Error / Offline banners with Retry button
+    │   └── SchemeCard.tsx        # Senior-friendly reusable scheme card
+    └── screens/
+        ├── SchemesScreen.tsx
+        ├── SchemeDetailScreen.tsx
+        └── EligibilityScreen.tsx
 ```
-
-## Structure Mirror (`Source-Code/lib/` → `src/`)
-
-- `src/theme/appTheme.ts` — mirrors `lib/theme/app_theme.dart`
-- `src/core/`, `src/models/`, `src/services/`, `src/hooks/`, `src/components/`, `src/screens/` — add as features are ported

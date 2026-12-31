@@ -22,6 +22,23 @@ class SchemeDetailScreen extends StatelessWidget {
   final GovernmentScheme scheme;
   final ValueChanged<int> onOpenTab;
 
+  Future<void> _toggleFavourite(BuildContext context, AppStrings s) async {
+    final wasFav = controller.isFavouriteScheme(scheme.id);
+    await controller.toggleFavouriteScheme(scheme.id);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(wasFav ? s.removedFromFavouritesMsg : s.addedToFavouritesMsg),
+          action: SnackBarAction(
+            label: s.undoLabel,
+            onPressed: () => controller.toggleFavouriteScheme(scheme.id),
+          ),
+        ),
+      );
+  }
+
   Future<void> _copyLink(
     BuildContext context,
     AppStrings s,
@@ -52,7 +69,7 @@ class SchemeDetailScreen extends StatelessWidget {
             actions: [
               IconButton(
                 tooltip: isFav ? s.removeFromFavourites : s.saveToFavourites,
-                onPressed: () => controller.toggleFavouriteScheme(scheme.id),
+                onPressed: () => _toggleFavourite(context, s),
                 icon: Icon(
                   isFav ? Icons.favorite : Icons.favorite_outline,
                   color: isFav ? colors.error : null,
@@ -218,7 +235,7 @@ class SchemeDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               FilledButton.icon(
-                onPressed: () => controller.toggleFavouriteScheme(scheme.id),
+                onPressed: () => _toggleFavourite(context, s),
                 icon: Icon(isFav ? Icons.favorite : Icons.favorite_outline),
                 label: Text(isFav ? s.savedInFavourites : s.saveToFavourites),
               ),

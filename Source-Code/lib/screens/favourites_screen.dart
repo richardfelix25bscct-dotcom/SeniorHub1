@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_constants.dart';
+import '../core/app_strings.dart';
+import '../models/government_scheme.dart';
 import '../providers/senior_hub_controller.dart';
 import '../routes/app_routes.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/scheme_card.dart';
+import '../widgets/section_header.dart';
 import 'scheme_detail_screen.dart';
 
 class FavouritesScreen extends StatelessWidget {
@@ -18,6 +22,39 @@ class FavouritesScreen extends StatelessWidget {
   final SeniorHubController controller;
   final ValueChanged<int> onOpenTab;
   final bool showBackButton;
+
+  Future<void> _removeWithUndo(
+    BuildContext context,
+    AppStrings s,
+    GovernmentScheme scheme,
+  ) async {
+    await controller.toggleFavouriteScheme(scheme.id);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(s.removedFromFavouritesMsg),
+          action: SnackBarAction(
+            label: s.undoLabel,
+            onPressed: () => controller.toggleFavouriteScheme(scheme.id),
+          ),
+        ),
+      );
+  }
+
+  Future<void> _confirmClearAll(BuildContext context, AppStrings s) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: s.clearFavouritesTitle,
+      message: s.clearFavouritesMessage,
+      confirmLabel: s.clearAllLabel,
+      destructive: true,
+    );
+    if (confirmed) {
+      await controller.clearAllFavourites();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,12 +91,19 @@ class FavouritesScreen extends StatelessWidget {
                   actionLabel: s.browseSchemes,
                   onAction: () => onOpenTab(AppRoutes.schemesTab),
                 )
-              else
+              else ...[
+                SectionHeader(
+                  title: s.savedSchemesCount(favourites.length),
+                  actionLabel: s.clearAllLabel,
+                  onAction: () => _confirmClearAll(context, s),
+                ),
+                const SizedBox(height: 12),
                 for (final scheme in favourites) ...[
                   SchemeCard(
                     scheme: scheme,
                     strings: s,
                     isFavourite: true,
+                    showRemoveButton: true,
                     onTap: () => AppRoutes.push(
                       context,
                       SchemeDetailScreen(
@@ -68,10 +112,11 @@ class FavouritesScreen extends StatelessWidget {
                         onOpenTab: onOpenTab,
                       ),
                     ),
-                    onToggleFavourite: () => controller.toggleFavouriteScheme(scheme.id),
+                    onToggleFavourite: () => _removeWithUndo(context, s, scheme),
                   ),
                   const SizedBox(height: 12),
                 ],
+              ],
             ],
           ),
         );

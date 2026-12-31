@@ -178,7 +178,24 @@ class _SchemesScreenState extends State<SchemesScreen> {
                         onOpenTab: widget.onOpenTab,
                       ),
                     ),
-                    onToggleFavourite: () => controller.toggleFavouriteScheme(scheme.id),
+                    onToggleFavourite: () async {
+                      final wasFav = controller.isFavouriteScheme(scheme.id);
+                      await controller.toggleFavouriteScheme(scheme.id);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              wasFav ? s.removedFromFavouritesMsg : s.addedToFavouritesMsg,
+                            ),
+                            action: SnackBarAction(
+                              label: s.undoLabel,
+                              onPressed: () => controller.toggleFavouriteScheme(scheme.id),
+                            ),
+                          ),
+                        );
+                    },
                   ),
                   const SizedBox(height: 12),
                 ],

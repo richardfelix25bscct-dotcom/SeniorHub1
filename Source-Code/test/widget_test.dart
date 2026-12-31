@@ -507,5 +507,36 @@ void main() {
       expect(find.text('All Ready'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('Removes saved scheme from Favourites with Undo and supports Clear All', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final controller = await _createController();
+      await controller.toggleFavouriteScheme('scheme_pension_1');
+      await controller.toggleFavouriteScheme('scheme_travel_1');
+
+      await tester.pumpWidget(SeniorHubApp(controller: controller));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Favourites')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('2 saved schemes'), findsOneWidget);
+      expect(find.text('Remove'), findsNWidgets(2));
+
+      await tester.tap(find.text('Remove').first);
+      await tester.pumpAndSettle();
+      expect(find.text('1 saved scheme'), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 saved schemes'), findsOneWidget);
+
+      await controller.clearAllFavourites();
+      await tester.pumpAndSettle();
+      expect(find.text('No favourite schemes yet'), findsOneWidget);
+    });
   });
 }

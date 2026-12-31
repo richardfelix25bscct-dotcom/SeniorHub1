@@ -19,6 +19,7 @@ class SchemeCard extends StatelessWidget {
     required this.isFavourite,
     required this.onTap,
     required this.onToggleFavourite,
+    this.showRemoveButton = false,
   });
 
   final GovernmentScheme scheme;
@@ -26,6 +27,7 @@ class SchemeCard extends StatelessWidget {
   final bool isFavourite;
   final VoidCallback onTap;
   final VoidCallback onToggleFavourite;
+  final bool showRemoveButton;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +121,18 @@ class SchemeCard extends StatelessWidget {
                       ),
                 ),
               ),
+              if (showRemoveButton) ...[
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: onToggleFavourite,
+                    style: TextButton.styleFrom(foregroundColor: colors.error),
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(strings.removeLabel),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

@@ -599,6 +599,12 @@ class SeniorHubController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> clearAllFavourites() async {
+    _favouriteSchemeIds = {};
+    await _schemeRepo.saveFavouriteIds([]);
+    notifyListeners();
+  }
+
   Future<void> toggleDocumentCompleted(String docKey) async {
     final next = Set<String>.from(_completedDocKeys);
     if (next.contains(docKey)) {

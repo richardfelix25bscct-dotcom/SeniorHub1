@@ -300,6 +300,21 @@ class AppStrings {
   String get noFavouritesSubtitle => isTamil
       ? 'விரைவான அணுகலுக்கு எந்தவொரு திட்டத்திலும் இதய ஐகானைத் தட்டிச் சேமிக்கவும்.'
       : 'Tap the heart icon on any scheme to save it here for quick access.';
+  String savedSchemesCount(int count) => isTamil
+      ? '$count சேமித்த ${count == 1 ? 'திட்டம்' : 'திட்டங்கள்'}'
+      : '$count saved ${count == 1 ? 'scheme' : 'schemes'}';
+  String get removeLabel => isTamil ? 'நீக்கு' : 'Remove';
+  String get undoLabel => isTamil ? 'மீளமை' : 'Undo';
+  String get addedToFavouritesMsg =>
+      isTamil ? 'பிடித்தவையில் சேமிக்கப்பட்டது.' : 'Saved to Favourites.';
+  String get removedFromFavouritesMsg =>
+      isTamil ? 'பிடித்தவையிலிருந்து நீக்கப்பட்டது.' : 'Removed from Favourites.';
+  String get clearAllLabel => isTamil ? 'அனைத்தையும் நீக்கு' : 'Clear All';
+  String get clearFavouritesTitle =>
+      isTamil ? 'அனைத்து பிடித்த திட்டங்களையும் நீக்கவா?' : 'Clear all favourites?';
+  String get clearFavouritesMessage => isTamil
+      ? 'சேமிக்கப்பட்ட அனைத்து திட்டங்களும் பிடித்தவை பட்டியலிலிருந்து நீக்கப்படும்.'
+      : 'This removes every saved scheme from your Favourites list.';
 
   // Settings Screen
   String get settingsTitle => isTamil ? 'அமைப்புகள் & அணுகல்' : 'Settings & Accessibility';

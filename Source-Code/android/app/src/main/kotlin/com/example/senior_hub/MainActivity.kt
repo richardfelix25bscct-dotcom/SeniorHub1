@@ -1,4 +1,4 @@
-package com.example.rainwater_calculator
+package com.example.senior_hub
 
 import io.flutter.embedding.android.FlutterActivity
 

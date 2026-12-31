@@ -1,1 +1,17 @@
 .DS_Store
+*.log
+*.iml
+.idea/
+.dart_tool/
+build/
+Source-Code/build/
+Source-Code/.dart_tool/
+Source-Code/.flutter-plugins-dependencies
+android/local.properties
+Source-Code/android/local.properties
+apk/*.apk
+apk/*.aab
+node_modules/
+.expo/
+SeniorHub-Expo/node_modules/
+SeniorHub-Expo/.expo/

@@ -1,50 +1,88 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/calculator_screen.dart';
+import 'core/app_constants.dart';
+import 'providers/senior_hub_controller.dart';
+import 'routes/app_routes.dart';
 import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
+import 'screens/documents_screen.dart';
+import 'screens/eligibility_screen.dart';
+import 'screens/favourites_screen.dart';
+import 'screens/schemes_screen.dart';
 import 'theme/app_theme.dart';
 
-class RainWaterApp extends StatefulWidget {
-  const RainWaterApp({super.key});
+class SeniorHubApp extends StatefulWidget {
+  const SeniorHubApp({
+    super.key,
+    required this.controller,
+    this.initialRoute = AppRoutes.home,
+  });
+
+  final SeniorHubController controller;
+  final String initialRoute;
 
   @override
-  State<RainWaterApp> createState() => _RainWaterAppState();
+  State<SeniorHubApp> createState() => _SeniorHubAppState();
 }
 
-class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
-  int _selectedIndex = 0;
+class _SeniorHubAppState extends State<SeniorHubApp> {
+  late int _selectedIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = AppRoutes.tabIndexForRoute(widget.initialRoute) ?? AppRoutes.homeTab;
+  }
+
+  void _openTab(int index) {
+    setState(() => _selectedIndex = index);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
-      const GuideScreen(),
-    ];
+    final controller = widget.controller;
 
-    return MaterialApp(
-      title: 'RainWater Calculator',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
-        ),
-      ),
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) {
+        final destinations = <Widget>[
+          DashboardScreen(controller: controller, onOpenTab: _openTab),
+          SchemesScreen(controller: controller, onOpenTab: _openTab),
+          EligibilityScreen(onOpenTab: _openTab),
+          const DocumentsScreen(),
+          FavouritesScreen(controller: controller, onOpenTab: _openTab),
+        ];
+
+        return MaterialApp(
+          title: AppConstants.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: controller.themeMode,
+          onGenerateRoute: (routeSettings) => AppRoutes.onGenerateRoute(
+            routeSettings,
+            controller: controller,
+            onOpenTab: _openTab,
+          ),
+          builder: (context, child) {
+            final mediaQuery = MediaQuery.of(context);
+            final combinedScaler = TextScaler.linear(
+              mediaQuery.textScaler.scale(1.0) * controller.textScale,
+            );
+            return MediaQuery(
+              data: mediaQuery.copyWith(textScaler: combinedScaler),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          home: Scaffold(
+            body: IndexedStack(index: _selectedIndex, children: destinations),
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: _openTab,
+              destinations: AppRoutes.destinations,
+            ),
+          ),
+        );
+      },
     );
   }
 }

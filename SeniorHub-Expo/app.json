@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "SeniorHub",
+    "slug": "senior-hub",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "seniorhub",
+    "android": {
+      "package": "com.example.senior_hub"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

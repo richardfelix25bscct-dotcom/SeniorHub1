@@ -14,6 +14,7 @@ import '../services/local_storage_service.dart';
 import '../services/repositories.dart';
 import '../services/seed_data_service.dart';
 import '../services/senior_hub_database.dart';
+import '../services/supabase_auth_service.dart';
 import '../utils/date_formatters.dart';
 import '../utils/validators.dart';
 
@@ -39,6 +40,7 @@ class SeniorHubController extends ChangeNotifier {
   SeniorHubController({
     required LocalStorageService storage,
     SeniorHubDatabase? database,
+    SupabaseAuthService? authService,
     ProfileRepository? profileRepo,
     MedicationRepository? medicationRepo,
     AppointmentRepository? appointmentRepo,
@@ -49,6 +51,7 @@ class SeniorHubController extends ChangeNotifier {
   })  : _storage = storage,
         // ignore: prefer_initializing_formals
         _database = database,
+        _authService = authService ?? SupabaseAuthService(),
         _profileRepo = profileRepo ?? LocalProfileRepository(storage),
         _medicationRepo = medicationRepo ?? LocalMedicationRepository(storage),
         _appointmentRepo = appointmentRepo ?? LocalAppointmentRepository(storage),
@@ -63,6 +66,7 @@ class SeniorHubController extends ChangeNotifier {
 
   final LocalStorageService _storage;
   final SeniorHubDatabase? _database;
+  final SupabaseAuthService _authService;
   final ProfileRepository _profileRepo;
   final MedicationRepository _medicationRepo;
   final AppointmentRepository _appointmentRepo;
@@ -145,6 +149,45 @@ class SeniorHubController extends ChangeNotifier {
 
   double get textScale => _profile.textScale;
   bool get highContrast => _profile.highContrast;
+  SupabaseAuthService get authService => _authService;
+  bool get isCloudSignedIn => _authService.isSignedIn;
+  String? get cloudUserEmail => _authService.userEmail;
+
+  Future<void> signOutCloud() async {
+    await _authService.signOut();
+    notifyListeners();
+  }
+
+  Future<void> syncFromCloud() async {
+    if (!_authService.isSignedIn) return;
+    try {
+      final remoteFavs = await _authService.fetchFavouriteSchemeIds();
+      if (remoteFavs.isNotEmpty) {
+        _favouriteSchemeIds = remoteFavs.toSet();
+        await _schemeRepo.saveFavouriteIds(_favouriteSchemeIds.toList());
+        final db = _database;
+        if (db != null) {
+          for (final id in _favouriteSchemeIds) {
+            await db.setFavourite(id, true);
+          }
+        }
+      }
+      final remoteDocs = await _authService.fetchCompletedDocuments();
+      if (remoteDocs.isNotEmpty) {
+        _completedDocKeys = {..._completedDocKeys, ...remoteDocs};
+        await _schemeRepo.saveCompletedDocuments(_completedDocKeys.toList());
+        final db = _database;
+        if (db != null) {
+          for (final key in remoteDocs) {
+            await db.setDocumentCompleted(key, true);
+          }
+        }
+      }
+      notifyListeners();
+    } catch (_) {
+      // Offline-first: keep local SQLite state intact if cloud sync fails.
+    }
+  }
 
   EmergencyContact? get primaryContact {
     if (_contacts.isEmpty) return null;
@@ -654,6 +697,9 @@ class SeniorHubController extends ChangeNotifier {
     _favouriteSchemeIds = next;
     await _database?.setFavourite(schemeId, isNowFav);
     await _schemeRepo.saveFavouriteIds(_favouriteSchemeIds.toList());
+    try {
+      await _authService.setFavourite(schemeId, isNowFav);
+    } catch (_) {}
     notifyListeners();
   }
 
@@ -677,6 +723,9 @@ class SeniorHubController extends ChangeNotifier {
     _completedDocKeys = next;
     await _database?.setDocumentCompleted(docKey, isNowCompleted);
     await _schemeRepo.saveCompletedDocuments(_completedDocKeys.toList());
+    try {
+      await _authService.setDocumentCompleted(docKey, isNowCompleted);
+    } catch (_) {}
     notifyListeners();
   }
 

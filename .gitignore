@@ -15,3 +15,12 @@ node_modules/
 .expo/
 SeniorHub-Expo/node_modules/
 SeniorHub-Expo/.expo/
+.env
+.env.*
+!.env.example
+Source-Code/.env
+Source-Code/.env.*
+!Source-Code/.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example

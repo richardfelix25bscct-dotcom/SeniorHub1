@@ -6,6 +6,7 @@ import '../utils/validators.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/emergency_sheet.dart';
 import '../widgets/section_header.dart';
+import 'auth_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.controller});
@@ -397,6 +398,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               child: Text(s.removePin),
                             ),
                         ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppConstants.sectionGap),
+              SectionHeader(title: s.isTamil ? 'கணக்கு & கிளவுட் ஒத்திசைவு' : 'Account & Cloud Sync'),
+              const SizedBox(height: 10),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        controller.isCloudSignedIn
+                            ? (s.isTamil
+                                ? 'உள்நுழைந்துள்ளது: ${controller.cloudUserEmail ?? ''}'
+                                : 'Signed in as ${controller.cloudUserEmail ?? ''}')
+                            : (s.isTamil
+                                ? 'உங்கள் பிடித்தவை மற்றும் ஆவண நிலையை சாதனங்களுக்கிடையே ஒத்திசைக்க உள்நுழையுங்கள்.'
+                                : 'Sign in with Supabase to sync favourites and checklist progress across devices.'),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: controller.isCloudSignedIn
+                            ? [
+                                FilledButton.tonalIcon(
+                                  onPressed: controller.syncFromCloud,
+                                  icon: const Icon(Icons.sync),
+                                  label: Text(s.isTamil ? 'இப்போது ஒத்திசை' : 'Sync Now'),
+                                ),
+                                OutlinedButton.icon(
+                                  onPressed: controller.signOutCloud,
+                                  icon: const Icon(Icons.logout),
+                                  label: Text(s.isTamil ? 'வெளியேறு' : 'Sign Out'),
+                                ),
+                              ]
+                            : [
+                                FilledButton.tonalIcon(
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => AuthScreen(
+                                        authService: controller.authService,
+                                        isTamil: s.isTamil,
+                                        onSignedIn: controller.syncFromCloud,
+                                      ),
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.login),
+                                  label: Text(s.isTamil ? 'உள்நுழைய / பதிவு செய்' : 'Sign In / Create Account'),
+                                ),
+                              ],
                       ),
                     ],
                   ),

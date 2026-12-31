@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .core.config import get_settings
 from .core.exceptions import register_exception_handlers
 from .data.schemes_data import SCHEMES_CATALOG
-from .routers import documents, eligibility, schemes
+from .routers import auth, documents, eligibility, schemes, user_data
 from .schemas.common import HealthResponse
 
 
@@ -36,7 +36,7 @@ def create_app() -> FastAPI:
         allow_origins=settings.cors_origins,
         allow_credentials=False,
         allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type", "X-Request-ID"],
+        allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
     )
 
     @app.middleware("http")
@@ -65,6 +65,8 @@ def create_app() -> FastAPI:
     app.include_router(schemes.router, prefix=prefix)
     app.include_router(eligibility.router, prefix=prefix)
     app.include_router(documents.router, prefix=prefix)
+    app.include_router(auth.router, prefix=prefix)
+    app.include_router(user_data.router, prefix=prefix)
 
     return app
 

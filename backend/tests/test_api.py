@@ -118,3 +118,14 @@ def test_documents_endpoints() -> None:
     missing = client.get("/api/v1/schemes/missing_scheme/documents")
     assert missing.status_code == 404
     assert missing.json()["error"]["code"] == "SCHEME_NOT_FOUND"
+
+
+def test_protected_routes_require_bearer_token() -> None:
+    for path in ["/api/v1/auth/me", "/api/v1/me/favourites", "/api/v1/me/documents/progress"]:
+        res = client.get(path)
+        assert res.status_code == 401
+        assert res.json()["error"]["code"] == "UNAUTHORIZED"
+
+    bad_header = client.get("/api/v1/auth/me", headers={"Authorization": "Basic abc"})
+    assert bad_header.status_code == 401
+    assert bad_header.json()["error"]["code"] == "UNAUTHORIZED"

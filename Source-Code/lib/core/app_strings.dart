@@ -1,4 +1,5 @@
 import '../models/government_scheme.dart';
+import '../utils/eligibility_evaluator.dart';
 
 class LocalizedSchemeContent {
   const LocalizedSchemeContent({
@@ -177,6 +178,61 @@ class AppStrings {
       ? 'முகவரிச் சான்று மற்றும் அரசு அடையாள அட்டையை ஆவணப் பகுதியில் தயாராக வையுங்கள்.'
       : 'Keep proof of address and government-issued ID ready in Documents.';
   String get reviewDocuments => isTamil ? 'தேவையான ஆவணங்களைப் பார்க்க' : 'Review Required Documents';
+
+  // Interactive Eligibility Checker
+  String get eligibilityIntro => isTamil
+      ? 'உங்கள் வயதை உள்ளிட்டு சில எளிய கேள்விகளுக்கு பதிலளித்து உங்களுக்குப் பொருந்தக்கூடிய திட்டங்களை அறியுங்கள்.'
+      : 'Enter your age and answer a few simple questions to see schemes that may suit you.';
+  String get ageQuestionLabel => isTamil ? 'உங்கள் வயது (ஆண்டுகளில்)' : 'Your age (in years)';
+  String get ageHint => isTamil ? 'எ.கா., 65' : 'e.g., 65';
+  String get ageValidationError => isTamil ? 'சரியான வயதை உள்ளிடவும் (0 - 120)' : 'Please enter a valid age (0 to 120)';
+  String get incomeQuestionLabel => isTamil ? 'ஆண்டு வருமான நிலை' : 'Annual income level';
+  String get incomeBelowLimit => isTamil ? 'வரம்பிற்குள் (குறைந்த வருமானம்)' : 'Within limit (Low)';
+  String get incomeAboveLimit => isTamil ? 'வரம்பிற்கு மேல்' : 'Above limit';
+  String get incomeUnsure => isTamil ? 'தெரியாது' : 'Not sure';
+  String get govIdQuestion => isTamil ? 'செல்லுபடியாகும் அரசு அடையாள / வயதுச் சான்று உள்ளதா?' : 'Do you have valid government ID & age proof?';
+  String get bankAccountQuestion => isTamil ? 'செயல்பாட்டில் உள்ள வங்கி கணக்கு உள்ளதா?' : 'Do you have an active bank account?';
+  String get localResidentQuestion => isTamil ? 'நீங்கள் உள்ளூர் குடியிருப்பாளரா?' : 'Are you a local resident?';
+  String get prescriptionQuestion => isTamil ? 'தற்போது மருத்துவரின் மருந்துச் சீட்டு உள்ளதா?' : 'Do you have a valid doctor prescription?';
+  String get utilityHolderQuestion => isTamil ? 'மின்சார/நீர் இணைப்பு உங்கள் அல்லது துணைவர் பெயரில் உள்ளதா?' : 'Is the utility bill in your or spouse\'s name?';
+  String get checkEligibilityButton => isTamil ? 'தகுதியைச் சரிபார்க்க' : 'Check Eligibility';
+  String get resetFormButton => isTamil ? 'மீட்டமை' : 'Reset';
+  String eligibilitySummaryCount(int matched, int total) => isTamil
+      ? '$total திட்டங்களில் $matched திட்டங்கள் உங்களுக்குப் பொருந்தலாம்'
+      : '$matched of $total schemes may suit you';
+  String get suitableSchemesHeading => isTamil ? 'பொருந்தக்கூடிய திட்டங்கள்' : 'Potentially Suitable Schemes';
+  String get otherSchemesHeading => isTamil ? 'கூடுதல் தகுதி தேவைப்படும் திட்டங்கள்' : 'May Need Extra Criteria';
+  String get noSuitableTitle => isTamil ? 'நேரடி பொருத்தங்கள் எதுவும் இல்லை' : 'No exact matches found';
+  String get noSuitableSubtitle => isTamil
+      ? 'கீழே உள்ள ஒவ்வொரு திட்டத்திற்கும் தேவையான கூடுதல் தகுதிகளைப் பார்க்கவும்.'
+      : 'Review the criteria listed below each scheme to see what may be needed.';
+  String get eligibilityDisclaimer => isTamil
+      ? 'இவை மாதிரி விதிகளின் அடிப்படையில் வழிகாட்டுதல் முடிவுகள் மட்டுமே. இறுதித் தகுதியை சம்பந்தப்பட்ட துறையிடம் உறுதிப்படுத்தவும்.'
+      : 'Results are guidance only based on sample rules. Verify final eligibility with the issuing department.';
+  String unmetPrefix(String reasons) => isTamil ? 'தேவைப்படும் தகுதி: $reasons' : 'Needs: $reasons';
+
+  String criterionLabel(EligibilityCriterion criterion, int minAge) {
+    if (isTamil) {
+      return switch (criterion) {
+        EligibilityCriterion.minAge => 'வயது $minAge+',
+        EligibilityCriterion.govId => 'அரசு அடையாள & வயதுச் சான்று',
+        EligibilityCriterion.lowIncome => 'குறைந்த வருமான வரம்பு',
+        EligibilityCriterion.bankAccount => 'செயல்பாட்டில் உள்ள வங்கி கணக்கு',
+        EligibilityCriterion.localResidency => 'உள்ளூர் குடியிருப்புச் சான்று',
+        EligibilityCriterion.prescription => 'செல்லுபடியாகும் மருத்துவர் சீட்டு',
+        EligibilityCriterion.utilityHolder => 'குடும்பப் பெயரில் உள்ள கட்டண இணைப்பு',
+      };
+    }
+    return switch (criterion) {
+      EligibilityCriterion.minAge => 'Age $minAge+',
+      EligibilityCriterion.govId => 'Valid government ID & age proof',
+      EligibilityCriterion.lowIncome => 'Income within scheme limit',
+      EligibilityCriterion.bankAccount => 'Active bank account',
+      EligibilityCriterion.localResidency => 'Local residency',
+      EligibilityCriterion.prescription => 'Valid doctor prescription',
+      EligibilityCriterion.utilityHolder => 'Utility bill in applicant/spouse name',
+    };
+  }
 
   // Documents Screen
   String get documentsTitle => isTamil ? 'ஆவணங்கள்' : 'Documents';

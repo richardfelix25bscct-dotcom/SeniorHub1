@@ -12,6 +12,7 @@ import 'package:senior_hub/providers/senior_hub_controller.dart';
 import 'package:senior_hub/routes/app_routes.dart';
 import 'package:senior_hub/services/local_storage_service.dart';
 import 'package:senior_hub/utils/date_formatters.dart';
+import 'package:senior_hub/utils/eligibility_evaluator.dart';
 import 'package:senior_hub/utils/validators.dart';
 
 Future<SeniorHubController> _createController() async {
@@ -401,6 +402,65 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       }
+    });
+
+    test('EligibilityEvaluator evaluates age and criteria rules accurately', () async {
+      final controller = await _createController();
+      final underAgeResults = EligibilityEvaluator.evaluateAll(
+        controller.schemes,
+        const EligibilityInput(age: 55),
+      );
+      expect(underAgeResults.where((r) => r.isPotentiallySuitable), isEmpty);
+
+      final seniorResults = EligibilityEvaluator.evaluateAll(
+        controller.schemes,
+        const EligibilityInput(
+          age: 67,
+          incomeBracket: IncomeBracket.belowLimit,
+          hasGovId: true,
+          hasBankAccount: true,
+          isLocalResident: true,
+          hasPrescription: true,
+          hasUtilityInName: true,
+        ),
+      );
+      expect(seniorResults.where((r) => r.isPotentiallySuitable).length, controller.schemes.length);
+
+      final partialResults = EligibilityEvaluator.evaluateAll(
+        controller.schemes,
+        const EligibilityInput(
+          age: 62,
+          incomeBracket: IncomeBracket.aboveLimit,
+          hasGovId: true,
+          hasBankAccount: false,
+          isLocalResident: true,
+          hasPrescription: false,
+          hasUtilityInName: false,
+        ),
+      );
+      final pension = partialResults.firstWhere((r) => r.scheme.id == 'scheme_pension_1');
+      expect(pension.isPotentiallySuitable, isFalse);
+      expect(pension.unmet, containsAll([EligibilityCriterion.lowIncome, EligibilityCriterion.bankAccount]));
+    });
+
+    testWidgets('Eligibility Checker validates age and displays matching schemes', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final controller = await _createController();
+      await tester.pumpWidget(SeniorHubApp(controller: controller));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Eligibility')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextFormField).first, '68');
+      await tester.tap(find.text('Check Eligibility'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('6 of 8 schemes may suit you'), findsOneWidget);
+      expect(find.text('Potentially Suitable Schemes'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

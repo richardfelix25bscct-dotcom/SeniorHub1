@@ -272,6 +272,9 @@ abstract final class SeedDataService {
             ),
           ],
           minAge: 60,
+          requiresLowIncome: true,
+          requiresBankAccount: true,
+          requiresLocalResidency: true,
         ),
         GovernmentScheme(
           id: 'scheme_pension_2',
@@ -293,6 +296,7 @@ abstract final class SeedDataService {
             ),
           ],
           minAge: 60,
+          requiresBankAccount: true,
         ),
         GovernmentScheme(
           id: 'scheme_health_1',
@@ -318,6 +322,7 @@ abstract final class SeedDataService {
             ),
           ],
           minAge: 60,
+          requiresLocalResidency: true,
         ),
         GovernmentScheme(
           id: 'scheme_health_2',
@@ -339,6 +344,7 @@ abstract final class SeedDataService {
             ),
           ],
           minAge: 60,
+          requiresPrescription: true,
         ),
         GovernmentScheme(
           id: 'scheme_travel_1',
@@ -360,6 +366,7 @@ abstract final class SeedDataService {
             ),
           ],
           minAge: 60,
+          requiresLocalResidency: true,
         ),
         GovernmentScheme(
           id: 'scheme_travel_2',
@@ -402,6 +409,9 @@ abstract final class SeedDataService {
             ),
           ],
           minAge: 65,
+          requiresLowIncome: true,
+          requiresLocalResidency: true,
+          requiresUtilityHolder: true,
         ),
         GovernmentScheme(
           id: 'scheme_other_2',

@@ -50,7 +50,7 @@ class DashboardScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${s.greetingForHour(now.hour)} · ${DateFormatters.fullDate(now)}',
+                      '${s.greetingForHour(now.hour)} · ${DateFormatters.fullDate(now, isTamil: s.isTamil)}',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),

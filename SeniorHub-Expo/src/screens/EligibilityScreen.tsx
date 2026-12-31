@@ -111,6 +111,8 @@ export function EligibilityScreen({
             return (
               <Pressable
                 key={value}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
                 onPress={() => setIncomeBracket(value)}
                 style={[
                   styles.chip,
@@ -270,7 +272,13 @@ function ToggleRow({
   return (
     <View style={styles.toggleRow}>
       <Text style={[styles.toggleLabel, { color: colors.text }]}>{label}</Text>
-      <Switch value={value} onValueChange={onValueChange} />
+      <Switch
+        accessibilityRole="switch"
+        accessibilityLabel={label}
+        accessibilityState={{ checked: value }}
+        value={value}
+        onValueChange={onValueChange}
+      />
     </View>
   );
 }

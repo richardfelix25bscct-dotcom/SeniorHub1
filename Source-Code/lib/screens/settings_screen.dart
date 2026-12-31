@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_constants.dart';
@@ -82,8 +83,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             keyboardType: TextInputType.number,
             maxLength: 4,
             obscureText: true,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(
-              labelText: '4-digit PIN',
+              labelText: s.pinFieldLabel,
               errorText: errorText,
             ),
           ),
@@ -96,7 +98,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onPressed: () {
                 final err = Validators.pinCode(pinController.text);
                 if (err != null) {
-                  setState(() => errorText = err);
+                  setState(() => errorText = s.pinMustBe4DigitsMsg);
                   return;
                 }
                 Navigator.of(ctx).pop(true);
@@ -266,6 +268,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 AppConstants.maxTextScale,
                               ),
                               label: '${(profile.textScale * 100).round()}%',
+                              semanticFormatterCallback: (value) =>
+                                  '${(value * 100).round()} percent',
                               onChanged: controller.setTextScale,
                             ),
                           ),
@@ -289,7 +293,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         decoration: BoxDecoration(
                           color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                          border: Border.all(
+                            color: controller.highContrast
+                                ? Theme.of(context).colorScheme.outline
+                                : Theme.of(context).colorScheme.outlineVariant,
+                            width: controller.highContrast ? 2 : 1,
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

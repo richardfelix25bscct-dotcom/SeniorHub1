@@ -7,6 +7,7 @@ import 'package:senior_hub/providers/senior_hub_controller.dart';
 import 'package:senior_hub/screens/auth_screen.dart';
 import 'package:senior_hub/services/local_storage_service.dart';
 import 'package:senior_hub/services/supabase_auth_service.dart';
+import 'package:senior_hub/utils/date_formatters.dart';
 
 Future<SeniorHubController> _createController() async {
   SharedPreferences.setMockInitialValues({});
@@ -98,5 +99,35 @@ void main() {
 
     final reset = await service.sendPasswordReset('a@b.com');
     expect(reset.success, isFalse);
+  });
+
+  test('DateFormatters formats fullDate in both English and Tamil', () {
+    final sampleDate = DateTime(2026, 12, 31); // Thursday
+    expect(DateFormatters.fullDate(sampleDate), 'Thursday, December 31');
+    expect(DateFormatters.fullDate(sampleDate, isTamil: true), 'வியாழன், டிசம்பர் 31');
+  });
+
+  testWidgets('Accessibility guidelines & 1.5x max font scale pass across core tabs', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final controller = await _createController();
+    await controller.setHighContrast(true);
+    await controller.setTextScale(1.5);
+
+    await tester.pumpWidget(SeniorHubApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    final handle = tester.ensureSemantics();
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    handle.dispose();
+
+    final navBar = find.byType(NavigationBar);
+    for (final tab in ['Home', 'Schemes', 'Eligibility', 'Documents', 'Favourites']) {
+      await tester.tap(find.descendant(of: navBar, matching: find.text(tab)));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'Unexpected error on $tab at 1.5x text scale');
+    }
   });
 }

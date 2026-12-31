@@ -82,12 +82,17 @@ class SchemeCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  IconButton(
-                    tooltip: isFavourite ? strings.removeFromFavourites : strings.saveToFavourites,
-                    onPressed: onToggleFavourite,
-                    icon: Icon(
-                      isFavourite ? Icons.favorite : Icons.favorite_outline,
-                      color: isFavourite ? colors.error : colors.onSurfaceVariant,
+                  Semantics(
+                    button: true,
+                    toggled: isFavourite,
+                    label: isFavourite ? strings.removeFromFavourites : strings.saveToFavourites,
+                    child: IconButton(
+                      tooltip: isFavourite ? strings.removeFromFavourites : strings.saveToFavourites,
+                      onPressed: onToggleFavourite,
+                      icon: Icon(
+                        isFavourite ? Icons.favorite : Icons.favorite_outline,
+                        color: isFavourite ? colors.error : colors.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_constants.dart';
@@ -131,10 +132,14 @@ class _EligibilityScreenState extends State<EligibilityScreen> {
                         TextFormField(
                           controller: _ageController,
                           keyboardType: TextInputType.number,
+                          textInputAction: TextInputAction.done,
+                          maxLength: 3,
+                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                           decoration: InputDecoration(
                             labelText: s.ageQuestionLabel,
                             hintText: s.ageHint,
                             prefixIcon: const Icon(Icons.cake_outlined),
+                            counterText: '',
                           ),
                           validator: (value) {
                             final parsed = int.tryParse((value ?? '').trim());

@@ -83,6 +83,7 @@ class SeniorHubController extends ChangeNotifier {
   List<EmergencyContact> _contacts = [];
   List<CareGuide> _guides = [];
   List<GovernmentScheme> _schemes = [];
+  List<String>? _cachedRequiredDocKeys;
   Set<String> _favouriteSchemeIds = {};
   Set<String> _completedDocKeys = {};
   bool _caregiverUnlocked = false;
@@ -106,6 +107,8 @@ class SeniorHubController extends ChangeNotifier {
   Set<String> get completedDocKeys => Set.unmodifiable(_completedDocKeys);
 
   List<String> get allRequiredDocumentKeys {
+    final cached = _cachedRequiredDocKeys;
+    if (cached != null) return cached;
     final seen = <String>{};
     final ordered = <String>[];
     for (final scheme in _schemes) {
@@ -113,7 +116,8 @@ class SeniorHubController extends ChangeNotifier {
         if (seen.add(doc)) ordered.add(doc);
       }
     }
-    return ordered;
+    _cachedRequiredDocKeys = List.unmodifiable(ordered);
+    return _cachedRequiredDocKeys!;
   }
 
   bool isDocumentCompleted(String docKey) => _completedDocKeys.contains(docKey);
@@ -167,6 +171,7 @@ class SeniorHubController extends ChangeNotifier {
         await _schemeRepo.saveFavouriteIds(_favouriteSchemeIds.toList());
         final db = _database;
         if (db != null) {
+          await db.clearFavourites();
           for (final id in _favouriteSchemeIds) {
             await db.setFavourite(id, true);
           }
@@ -304,6 +309,7 @@ class SeniorHubController extends ChangeNotifier {
     } else {
       _schemes = cachedSchemes;
     }
+    _cachedRequiredDocKeys = null;
 
     _favouriteSchemeIds = (await db.getFavouriteIds()).toSet();
     _completedDocKeys = await db.getCompletedDocuments();
@@ -331,6 +337,7 @@ class SeniorHubController extends ChangeNotifier {
     _checkIns = SeedDataService.checkIns(now);
     _contacts = SeedDataService.contacts();
     _schemes = SeedDataService.schemes();
+    _cachedRequiredDocKeys = null;
     _favouriteSchemeIds = {};
     _completedDocKeys = {};
     _caregiverUnlocked = false;
@@ -371,26 +378,44 @@ class SeniorHubController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> _syncPreferencesToCloud() async {
+    if (!_authService.isSignedIn) return;
+    try {
+      await _authService.syncPreferences(
+        languageCode: _profile.languageCode,
+        themeMode: _profile.themeMode,
+        textScale: _profile.textScale,
+        highContrast: _profile.highContrast,
+      );
+    } catch (_) {
+      // Offline-first: keep local SQLite preferences intact if cloud sync fails.
+    }
+  }
+
   Future<void> setThemeMode(String mode) async {
     await _database?.setPreference(DbPrefKeys.themeMode, mode);
     await updateProfile(_profile.copyWith(themeMode: mode));
+    await _syncPreferencesToCloud();
   }
 
   Future<void> setLanguageCode(String code) async {
     final normalized = code == 'ta' ? 'ta' : 'en';
     await _database?.setPreference(DbPrefKeys.languageCode, normalized);
     await updateProfile(_profile.copyWith(languageCode: normalized));
+    await _syncPreferencesToCloud();
   }
 
   Future<void> setTextScale(double scale) async {
     final clamped = double.parse(scale.clamp(1.0, 1.5).toStringAsFixed(2));
     await _database?.setPreference(DbPrefKeys.textScale, clamped.toString());
     await updateProfile(_profile.copyWith(textScale: clamped));
+    await _syncPreferencesToCloud();
   }
 
   Future<void> setHighContrast(bool enabled) async {
     await _database?.setPreference(DbPrefKeys.highContrast, enabled.toString());
     await updateProfile(_profile.copyWith(highContrast: enabled));
+    await _syncPreferencesToCloud();
   }
 
   Future<void> setCaregiverPin(String pin) async {
@@ -707,6 +732,9 @@ class SeniorHubController extends ChangeNotifier {
     _favouriteSchemeIds = {};
     await _database?.clearFavourites();
     await _schemeRepo.saveFavouriteIds([]);
+    try {
+      await _authService.clearFavourites();
+    } catch (_) {}
     notifyListeners();
   }
 
@@ -733,6 +761,9 @@ class SeniorHubController extends ChangeNotifier {
     _completedDocKeys = {};
     await _database?.clearCompletedDocuments();
     await _schemeRepo.saveCompletedDocuments([]);
+    try {
+      await _authService.clearCompletedDocuments();
+    } catch (_) {}
     notifyListeners();
   }
 }

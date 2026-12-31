@@ -155,6 +155,13 @@ class SupabaseAuthService {
     }
   }
 
+  Future<void> clearFavourites() async {
+    final client = _client;
+    final user = currentUser;
+    if (client == null || user == null) return;
+    await client.from('user_favourites').delete().eq('user_id', user.id);
+  }
+
   Future<Set<String>> fetchCompletedDocuments() async {
     final client = _client;
     final user = currentUser;
@@ -179,6 +186,13 @@ class SupabaseAuthService {
       'doc_key': docKey,
       'is_completed': isCompleted,
     });
+  }
+
+  Future<void> clearCompletedDocuments() async {
+    final client = _client;
+    final user = currentUser;
+    if (client == null || user == null) return;
+    await client.from('user_document_progress').delete().eq('user_id', user.id);
   }
 
   Future<void> syncPreferences({

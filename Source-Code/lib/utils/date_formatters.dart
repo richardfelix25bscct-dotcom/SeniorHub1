@@ -56,7 +56,35 @@ abstract final class DateFormatters {
     return '$y-$m-$d';
   }
 
-  static String fullDate(DateTime date) {
+  static const List<String> _tamilWeekdays = [
+    'திங்கள்',
+    'செவ்வாய்',
+    'புதன்',
+    'வியாழன்',
+    'வெள்ளி',
+    'சனி',
+    'ஞாயிறு',
+  ];
+
+  static const List<String> _tamilMonths = [
+    'ஜனவரி',
+    'பிப்ரவரி',
+    'மார்ச்',
+    'ஏப்ரல்',
+    'மே',
+    'ஜூன்',
+    'ஜூலை',
+    'ஆகஸ்ட்',
+    'செப்டம்பர்',
+    'அக்டோபர்',
+    'நவம்பர்',
+    'டிசம்பர்',
+  ];
+
+  static String fullDate(DateTime date, {bool isTamil = false}) {
+    if (isTamil) {
+      return '${_tamilWeekdays[date.weekday - 1]}, ${_tamilMonths[date.month - 1]} ${date.day}';
+    }
     return '${_weekdays[date.weekday - 1]}, ${_months[date.month - 1]} ${date.day}';
   }
 

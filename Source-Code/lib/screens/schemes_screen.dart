@@ -26,7 +26,9 @@ class SchemesScreen extends StatefulWidget {
 }
 
 class _SchemesScreenState extends State<SchemesScreen> {
+  static final RegExp _whitespace = RegExp(r'\s+');
   final TextEditingController _searchController = TextEditingController();
+  final Map<String, String> _searchIndexCache = {};
   SchemeCategory? _selectedCategory; // null = All
   String _searchQuery = '';
 
@@ -51,33 +53,36 @@ class _SchemesScreenState extends State<SchemesScreen> {
     });
   }
 
-  bool _matchesQuery(GovernmentScheme scheme, String rawQuery, AppStrings s) {
-    final trimmed = rawQuery.trim().toLowerCase();
-    if (trimmed.isEmpty) return true;
+  String _searchIndexFor(GovernmentScheme scheme, AppStrings s) {
+    final cacheKey = '${s.languageCode}:${scheme.id}';
+    return _searchIndexCache.putIfAbsent(cacheKey, () {
+      final localized = s.schemeContent(scheme);
+      return <String>[
+        // Index both active language and English fields for seamless bilingual search.
+        localized.title,
+        localized.provider,
+        s.categoryLabel(scheme.category),
+        localized.summary,
+        localized.benefits,
+        localized.eligibilitySummary,
+        ...localized.conditions,
+        ...localized.requiredDocuments,
+        scheme.title,
+        scheme.provider,
+        scheme.category.label,
+        scheme.summary,
+        scheme.benefits,
+        scheme.eligibilitySummary,
+        ...scheme.conditions,
+        ...scheme.requiredDocuments,
+      ].join(' ').toLowerCase();
+    });
+  }
 
-    final localized = s.schemeContent(scheme);
-    final searchable = <String>[
-      // Match both active language and English fields for seamless bilingual search.
-      localized.title,
-      localized.provider,
-      s.categoryLabel(scheme.category),
-      localized.summary,
-      localized.benefits,
-      localized.eligibilitySummary,
-      ...localized.conditions,
-      ...localized.requiredDocuments,
-      scheme.title,
-      scheme.provider,
-      scheme.category.label,
-      scheme.summary,
-      scheme.benefits,
-      scheme.eligibilitySummary,
-      ...scheme.conditions,
-      ...scheme.requiredDocuments,
-    ].join(' ').toLowerCase();
-
-    final tokens = trimmed.split(RegExp(r'\s+')).where((t) => t.isNotEmpty);
-    return tokens.every((token) => searchable.contains(token));
+  bool _matchesTokens(GovernmentScheme scheme, List<String> tokens, AppStrings s) {
+    if (tokens.isEmpty) return true;
+    final searchable = _searchIndexFor(scheme, s);
+    return tokens.every(searchable.contains);
   }
 
   @override
@@ -89,9 +94,13 @@ class _SchemesScreenState extends State<SchemesScreen> {
       listenable: controller,
       builder: (context, _) {
         final s = controller.strings;
+        final trimmedQuery = _searchQuery.trim().toLowerCase();
+        final tokens = trimmedQuery.isEmpty
+            ? const <String>[]
+            : trimmedQuery.split(_whitespace).where((t) => t.isNotEmpty).toList();
         final filtered = controller.schemes.where((scheme) {
           final matchesCategory = _selectedCategory == null || scheme.category == _selectedCategory;
-          return matchesCategory && _matchesQuery(scheme, _searchQuery, s);
+          return matchesCategory && _matchesTokens(scheme, tokens, s);
         }).toList();
 
         return Scaffold(
@@ -116,6 +125,7 @@ class _SchemesScreenState extends State<SchemesScreen> {
             children: [
               TextField(
                 controller: _searchController,
+                textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search),
                   hintText: s.searchSchemesHint,

@@ -15,13 +15,4 @@ abstract final class AppConstants {
   static const double minTextScale = 1.0;
   static const double maxTextScale = 1.5;
   static const double textScaleStep = 0.1;
-  static const List<double> textScaleOptions = [1.0, 1.15, 1.3];
-
-  static String textScaleLabel(double scale) {
-    final pct = (scale * 100).round();
-    if (scale <= 1.02) return 'Standard ($pct%)';
-    if (scale <= 1.2) return 'Large ($pct%)';
-    if (scale <= 1.38) return 'Extra Large ($pct%)';
-    return 'Maximum ($pct%)';
-  }
 }

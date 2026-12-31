@@ -141,6 +141,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                       child: LinearProgressIndicator(
                         value: progress,
                         minHeight: 12,
+                        semanticsLabel: s.docsProgressTitle,
+                        semanticsValue: '$pct%',
                         backgroundColor: Colors.white.withValues(alpha: 0.3),
                         valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
@@ -330,6 +332,8 @@ class _SchemeDocumentsCard extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: progress,
                       minHeight: 8,
+                      semanticsLabel: localized.title,
+                      semanticsValue: '${(progress * 100).round()}%',
                       backgroundColor: colors.surfaceContainerHighest,
                       valueColor: AlwaysStoppedAnimation<Color>(allReady ? readyColor : colors.primary),
                     ),

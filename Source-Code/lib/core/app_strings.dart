@@ -161,22 +161,9 @@ class AppStrings {
 
   // Eligibility Screen
   String get eligibilityTitle => isTamil ? 'தகுதி' : 'Eligibility';
-  String get eligibilityEyebrow => isTamil ? 'விரைவுச் சரிபார்ப்பு' : 'Quick Screening';
   String get eligibilityHeroTitle =>
       isTamil ? 'உங்களுக்குப் பொருந்தும் திட்டங்களைக் கண்டறியுங்கள்' : 'Find schemes you may qualify for';
-  String get eligibilityHeroSubtitle => isTamil
-      ? 'வயது, குடியிருப்பு மற்றும் வருமான விவரங்களின் அடிப்படையில் தகுதிச் சரிபார்ப்பு உள்ளூரிலேயே இயங்கும்.'
-      : 'Eligibility rules will evaluate age, residency, and income details locally.';
   String get browseSchemes => isTamil ? 'திட்டங்களைப் பார்க்க' : 'Browse Schemes';
-  String get commonCriteria => isTamil ? 'பொதுவான தகுதிகள்' : 'Common Criteria';
-  String get ageVerificationTitle => isTamil ? 'வயதுச் சான்று' : 'Age Verification';
-  String get ageVerificationBody => isTamil
-      ? 'பெரும்பாலான மூத்த குடிமக்கள் திட்டங்கள் 60 அல்லது 65 வயதிலிருந்து பொருந்தும்.'
-      : 'Most senior programs apply starting at age 60 or 65.';
-  String get residencyIdTitle => isTamil ? 'குடியிருப்பு & அடையாளம்' : 'Residency & ID';
-  String get residencyIdBody => isTamil
-      ? 'முகவரிச் சான்று மற்றும் அரசு அடையாள அட்டையை ஆவணப் பகுதியில் தயாராக வையுங்கள்.'
-      : 'Keep proof of address and government-issued ID ready in Documents.';
   String get reviewDocuments => isTamil ? 'தேவையான ஆவணங்களைப் பார்க்க' : 'Review Required Documents';
 
   // Interactive Eligibility Checker
@@ -237,7 +224,6 @@ class AppStrings {
   // Documents Screen
   String get documentsTitle => isTamil ? 'ஆவணங்கள்' : 'Documents';
   String get documentsChecklistHeading => isTamil ? 'திட்ட விண்ணப்ப ஆவணப் பட்டியல்' : 'Scheme Application Checklist';
-  String get checklistBadge => isTamil ? 'பட்டியல்' : 'Checklist';
   String get docsTabChecklist => isTamil ? 'ஆவணப் பட்டியல்' : 'By Document';
   String get docsTabByScheme => isTamil ? 'திட்ட வாரியாக' : 'By Scheme';
   String get docsProgressTitle => isTamil ? 'ஆவணத் தயார் நிலை' : 'Document Readiness';
@@ -279,20 +265,6 @@ class AppStrings {
       _ => (canonicalKey, 'Required proof for scheme applications'),
     };
   }
-
-  List<(String, String)> get documentChecklist => isTamil
-      ? const [
-          ('அடையாளச் சான்று', 'மூத்த குடிமக்கள் அட்டை, பாஸ்போர்ட் அல்லது தேசிய அடையாள அட்டை'),
-          ('வயதுச் சான்று', 'பிறப்புச் சான்றிதழ் அல்லது பிறந்த தேதி கொண்ட அரசு அடையாள அட்டை'),
-          ('முகவரிச் சான்று', 'சமீபத்திய மின்சார/நீர் கட்டண ரசீது, வாடகை ஒப்பந்தம் அல்லது வங்கி அறிக்கை'),
-          ('வங்கி விவரங்கள்', 'நேரடி பணப் பரிமாற்றத்திற்கான வங்கி கணக்கு பாஸ்புக் நகல்'),
-        ]
-      : const [
-          ('Identity Proof', 'Senior citizen ID, passport, or national ID card'),
-          ('Age Proof', 'Birth certificate or official ID showing date of birth'),
-          ('Address Proof', 'Recent utility bill, lease, or bank statement'),
-          ('Bank Details', 'Account passbook copy for direct benefit transfers'),
-        ];
 
   // Favourites Screen
   String get favouritesTitle => isTamil ? 'பிடித்தவை' : 'Favourites';
@@ -370,6 +342,16 @@ class AppStrings {
   String get changePin => isTamil ? 'PIN மாற்று' : 'Change PIN';
   String get lockNow => isTamil ? 'இப்போது பூட்டு' : 'Lock Now';
   String get removePin => isTamil ? 'PIN நீக்கு' : 'Remove PIN';
+  String get pinDialogTitle => isTamil ? 'பராமரிப்பாளர் PIN தேவை' : 'Caregiver PIN Required';
+  String get pinDialogBody => isTamil
+      ? 'மாற்றங்கள் செய்ய 4 இலக்க பராமரிப்பாளர் PIN ஐ உள்ளிடவும்.'
+      : 'Enter the 4-digit caregiver PIN to make changes.';
+  String get pinFieldLabel => isTamil ? '4 இலக்க PIN' : '4-digit PIN';
+  String get unlockLabel => isTamil ? 'திற' : 'Unlock';
+  String get incorrectPinMsg =>
+      isTamil ? 'தவறான PIN. மீண்டும் முயற்சிக்கவும்.' : 'Incorrect PIN. Please try again.';
+  String get pinMustBe4DigitsMsg =>
+      isTamil ? 'PIN சரியாக 4 இலக்கங்களாக இருக்க வேண்டும்.' : 'PIN must be exactly 4 digits';
   String get dataSection => isTamil ? 'தரவு' : 'Data';
   String get restoreDemoData => isTamil ? 'மாதிரித் தரவை மீட்டமை' : 'Restore Sample Demo Data';
   String get resetDemoTitle => isTamil ? 'மாதிரித் தரவை மீட்டமைக்கவா?' : 'Reset demo data?';

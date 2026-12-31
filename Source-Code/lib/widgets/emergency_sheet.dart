@@ -176,6 +176,7 @@ class _InfoRow extends StatelessWidget {
 /// Prompts for the Caregiver PIN when configured and locked.
 Future<bool> ensureCaregiverAccess(BuildContext context, SeniorHubController controller) async {
   if (controller.isCaregiverUnlocked) return true;
+  final s = controller.strings;
   final pinController = TextEditingController();
   String? errorText;
 
@@ -183,20 +184,21 @@ Future<bool> ensureCaregiverAccess(BuildContext context, SeniorHubController con
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setState) => AlertDialog(
-        title: const Text('Caregiver PIN Required'),
+        title: Text(s.pinDialogTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Enter the 4-digit caregiver PIN to make changes.'),
+            Text(s.pinDialogBody),
             const SizedBox(height: 12),
             TextField(
               controller: pinController,
               keyboardType: TextInputType.number,
               maxLength: 4,
               obscureText: true,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: InputDecoration(
-                labelText: '4-digit PIN',
+                labelText: s.pinFieldLabel,
                 errorText: errorText,
               ),
             ),
@@ -205,22 +207,22 @@ Future<bool> ensureCaregiverAccess(BuildContext context, SeniorHubController con
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(s.cancel),
           ),
           FilledButton(
             onPressed: () {
               final validation = Validators.pinCode(pinController.text);
               if (validation != null) {
-                setState(() => errorText = validation);
+                setState(() => errorText = s.pinMustBe4DigitsMsg);
                 return;
               }
               if (controller.unlockCaregiverMode(pinController.text)) {
                 Navigator.of(ctx).pop(true);
               } else {
-                setState(() => errorText = 'Incorrect PIN. Please try again.');
+                setState(() => errorText = s.incorrectPinMsg);
               }
             },
-            child: const Text('Unlock'),
+            child: Text(s.unlockLabel),
           ),
         ],
       ),

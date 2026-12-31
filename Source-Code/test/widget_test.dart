@@ -221,6 +221,36 @@ void main() {
       expect(find.text('Senior Transit Fare Concession'), findsOneWidget);
     });
 
+    testWidgets('Searches schemes by name, multi-word keyword, and category, then clears', (tester) async {
+      final controller = await _createController();
+      await tester.pumpWidget(SeniorHubApp(controller: controller));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Schemes')));
+      await tester.pumpAndSettle();
+
+      // Search by keyword inside benefits
+      await tester.enterText(find.byType(TextField), 'cashless inpatient');
+      await tester.pumpAndSettle();
+      expect(find.text('Senior Health Coverage Card'), findsOneWidget);
+      expect(find.text('Old Age Monthly Pension Scheme'), findsNothing);
+
+      // Search by category name
+      await tester.enterText(find.byType(TextField), 'pension');
+      await tester.pumpAndSettle();
+      expect(find.text('Old Age Monthly Pension Scheme'), findsOneWidget);
+      expect(find.text('Senior Health Coverage Card'), findsNothing);
+
+      // Search with no match shows empty state and Clear Filters resets all
+      await tester.enterText(find.byType(TextField), 'zzzz_no_match');
+      await tester.pumpAndSettle();
+      expect(find.text('No matching schemes'), findsOneWidget);
+
+      await tester.tap(find.text('Clear Filters'));
+      await tester.pumpAndSettle();
+      expect(find.text('8 schemes shown (sample data)'), findsOneWidget);
+    });
+
     testWidgets('Opens Scheme Details with department, conditions, documents, and links', (tester) async {
       final controller = await _createController();
       await tester.pumpWidget(SeniorHubApp(controller: controller));

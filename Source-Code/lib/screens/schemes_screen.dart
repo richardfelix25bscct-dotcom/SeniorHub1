@@ -35,12 +35,38 @@ class _SchemesScreenState extends State<SchemesScreen> {
     super.dispose();
   }
 
+  void _clearSearch() {
+    setState(() {
+      _searchQuery = '';
+      _searchController.clear();
+    });
+  }
+
   void _clearFilters() {
     setState(() {
       _selectedCategory = null;
       _searchQuery = '';
       _searchController.clear();
     });
+  }
+
+  bool _matchesQuery(GovernmentScheme scheme, String rawQuery) {
+    final trimmed = rawQuery.trim().toLowerCase();
+    if (trimmed.isEmpty) return true;
+
+    final searchable = <String>[
+      scheme.title,
+      scheme.provider,
+      scheme.category.label,
+      scheme.summary,
+      scheme.benefits,
+      scheme.eligibilitySummary,
+      ...scheme.conditions,
+      ...scheme.requiredDocuments,
+    ].join(' ').toLowerCase();
+
+    final tokens = trimmed.split(RegExp(r'\s+')).where((t) => t.isNotEmpty);
+    return tokens.every((token) => searchable.contains(token));
   }
 
   @override
@@ -51,16 +77,9 @@ class _SchemesScreenState extends State<SchemesScreen> {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final query = _searchQuery.trim().toLowerCase();
         final filtered = controller.schemes.where((scheme) {
           final matchesCategory = _selectedCategory == null || scheme.category == _selectedCategory;
-          final matchesQuery = query.isEmpty ||
-              scheme.title.toLowerCase().contains(query) ||
-              scheme.summary.toLowerCase().contains(query) ||
-              scheme.provider.toLowerCase().contains(query) ||
-              scheme.benefits.toLowerCase().contains(query) ||
-              scheme.category.label.toLowerCase().contains(query);
-          return matchesCategory && matchesQuery;
+          return matchesCategory && _matchesQuery(scheme, _searchQuery);
         }).toList();
 
         return Scaffold(
@@ -87,11 +106,11 @@ class _SchemesScreenState extends State<SchemesScreen> {
                 controller: _searchController,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search),
-                  hintText: 'Search pension, health-care, travel...',
+                  hintText: 'Search by name, keyword, or category',
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
                           tooltip: 'Clear search',
-                          onPressed: _clearFilters,
+                          onPressed: _clearSearch,
                           icon: const Icon(Icons.close),
                         )
                       : null,
@@ -113,7 +132,9 @@ class _SchemesScreenState extends State<SchemesScreen> {
                       avatar: Icon(iconForSchemeCategory(category), size: 18),
                       label: Text(category.label),
                       selected: _selectedCategory == category,
-                      onSelected: (_) => setState(() => _selectedCategory = category),
+                      onSelected: (selected) => setState(
+                        () => _selectedCategory = selected ? category : null,
+                      ),
                     ),
                 ],
               ),

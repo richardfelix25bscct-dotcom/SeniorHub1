@@ -41,27 +41,38 @@ export function SchemesScreen({ colors, lang, onOpenScheme }: SchemesScreenProps
   const [offlineNotice, setOfflineNotice] = useState<string | null>(null);
 
   const load = useCallback(
-    async (isRefresh = false) => {
+    async (isRefresh = false, signal?: { cancelled: boolean }) => {
       if (isRefresh) setRefreshing(true);
       else setLoading(true);
       setError(null);
       try {
         const res = await fetchSchemes({ category, q: query, lang });
+        if (signal?.cancelled) return;
         setItems(res.data.items);
         setOfflineNotice(res.source === 'live' ? null : (res.notice ?? 'Offline mode active.'));
       } catch (err) {
+        if (signal?.cancelled) return;
         setError(err instanceof Error ? err.message : 'Unable to load schemes.');
       } finally {
-        setLoading(false);
-        setRefreshing(false);
+        if (!signal?.cancelled) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     },
     [category, query, lang],
   );
 
   useEffect(() => {
-    void load(false);
-  }, [load]);
+    const signal = { cancelled: false };
+    const timer = setTimeout(() => {
+      void load(false, signal);
+    }, query.trim().length > 0 ? 220 : 0);
+    return () => {
+      signal.cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [load, query]);
 
   return (
     <ScrollView

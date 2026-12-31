@@ -31,23 +31,29 @@ export function SchemeDetailScreen({
   const [error, setError] = useState<string | null>(null);
   const [offlineNotice, setOfflineNotice] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (signal?: { cancelled: boolean }) => {
     setLoading(true);
     setError(null);
     try {
       const res = await fetchSchemeDetail(schemeId, lang);
+      if (signal?.cancelled) return;
       setDetail(res.data);
       setOfflineNotice(res.source === 'live' ? null : (res.notice ?? 'Offline copy shown.'));
     } catch (err) {
+      if (signal?.cancelled) return;
       setError(err instanceof Error ? err.message : 'Unable to load scheme details.');
       setDetail(null);
     } finally {
-      setLoading(false);
+      if (!signal?.cancelled) setLoading(false);
     }
   }, [schemeId, lang]);
 
   useEffect(() => {
-    void load();
+    const signal = { cancelled: false };
+    void load(signal);
+    return () => {
+      signal.cancelled = true;
+    };
   }, [load]);
 
   return (

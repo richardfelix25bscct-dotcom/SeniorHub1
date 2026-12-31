@@ -408,6 +408,13 @@ create policy user_favourites_insert on public.user_favourites
   for insert to authenticated
   with check (auth.uid() = user_id);
 
+-- Required for idempotent PostgREST upserts (`Prefer: resolution=merge-duplicates`).
+drop policy if exists user_favourites_update on public.user_favourites;
+create policy user_favourites_update on public.user_favourites
+  for update to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
 drop policy if exists user_favourites_delete on public.user_favourites;
 create policy user_favourites_delete on public.user_favourites
   for delete to authenticated

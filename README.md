@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # SeniorHub
 
 > **Primary App:** Flutter (Android & Web) — `Source-Code/`  
@@ -138,3 +139,7 @@ npm run build:aab
 - [ ] Configure production HTTPS backend URL (`SENIORHUB_CORS_ORIGINS` restricted to real origins; `SENIORHUB_DEBUG=false`).
 - [ ] Set `EXPO_PUBLIC_API_URL` via `eas env:create` (or `--dart-define` for Flutter) with **public keys only**.
 - [ ] Add custom app icon (`assets/icon.png` / adaptive icon) and store screenshots before publishing.
+=======
+# SeniorHub1
+help elder citizens to know about government schemes
+>>>>>>> 5fc5370802ddffdc45a3fa8b8492b01b91f503a9

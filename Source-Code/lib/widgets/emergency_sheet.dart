@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_constants.dart';
+import '../core/app_strings.dart';
 import '../providers/senior_hub_controller.dart';
 import '../theme/app_theme.dart';
 import '../utils/validators.dart';
@@ -11,6 +12,7 @@ Future<void> showEmergencySheet(BuildContext context, SeniorHubController contro
   final profile = controller.profile;
   final primary = controller.primaryContact;
   final colors = Theme.of(context).colorScheme;
+  final s = controller.strings;
 
   await showModalBottomSheet<void>(
     context: context,
@@ -28,16 +30,17 @@ Future<void> showEmergencySheet(BuildContext context, SeniorHubController contro
                 const Icon(Icons.emergency, color: AppTheme.emergencyRed, size: 30),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text('Emergency & Medical ID', style: Theme.of(ctx).textTheme.titleLarge),
+                  child: Text(s.emergencyBannerTitle, style: Theme.of(ctx).textTheme.titleLarge),
                 ),
               ],
             ),
             const SizedBox(height: 16),
             _NumberTile(
-              title: 'Emergency Services',
-              subtitle: 'Immediate emergency assistance',
+              title: s.emergencyServices,
+              subtitle: s.emergencyImmediateHelp,
               number: AppConstants.emergencyFallbackNumber,
               accent: AppTheme.emergencyRed,
+              strings: s,
             ),
             if (primary != null) ...[
               const SizedBox(height: 10),
@@ -46,10 +49,11 @@ Future<void> showEmergencySheet(BuildContext context, SeniorHubController contro
                 subtitle: primary.relationship,
                 number: primary.phoneNumber,
                 accent: colors.primary,
+                strings: s,
               ),
             ],
             const SizedBox(height: 20),
-            Text('Medical ID Card', style: Theme.of(ctx).textTheme.titleMedium),
+            Text(s.medicalIdCard, style: Theme.of(ctx).textTheme.titleMedium),
             const SizedBox(height: 8),
             Card(
               child: Padding(
@@ -57,13 +61,13 @@ Future<void> showEmergencySheet(BuildContext context, SeniorHubController contro
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _InfoRow(label: 'Full Name', value: profile.fullName.isEmpty ? 'Not set' : profile.fullName),
-                    _InfoRow(label: 'Blood Type', value: profile.bloodType.isEmpty ? 'Not set' : profile.bloodType),
-                    _InfoRow(label: 'Allergies', value: profile.allergies.isEmpty ? 'None listed' : profile.allergies),
-                    _InfoRow(label: 'Conditions', value: profile.conditions.isEmpty ? 'None listed' : profile.conditions),
+                    _InfoRow(label: s.fullNameLabel, value: profile.fullName.isEmpty ? s.notSet : profile.fullName),
+                    _InfoRow(label: s.bloodTypeLabel, value: profile.bloodType.isEmpty ? s.notSet : profile.bloodType),
+                    _InfoRow(label: s.allergiesLabel, value: profile.allergies.isEmpty ? s.noneListed : profile.allergies),
+                    _InfoRow(label: s.conditionsLabel, value: profile.conditions.isEmpty ? s.noneListed : profile.conditions),
                     _InfoRow(
-                      label: 'Physician',
-                      value: profile.primaryPhysician.isEmpty ? 'Not set' : profile.primaryPhysician,
+                      label: s.physicianLabel,
+                      value: profile.primaryPhysician.isEmpty ? s.notSet : profile.primaryPhysician,
                     ),
                   ],
                 ),
@@ -71,7 +75,7 @@ Future<void> showEmergencySheet(BuildContext context, SeniorHubController contro
             ),
             const SizedBox(height: 12),
             Text(
-              'Tip: Tap the copy icon to copy a phone number into your device dialer.',
+              s.dialerTip,
               style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
             ),
           ],
@@ -87,12 +91,14 @@ class _NumberTile extends StatelessWidget {
     required this.subtitle,
     required this.number,
     required this.accent,
+    required this.strings,
   });
 
   final String title;
   final String subtitle;
   final String number;
   final Color accent;
+  final AppStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -120,12 +126,12 @@ class _NumberTile extends StatelessWidget {
             ),
           ),
           IconButton.filledTonal(
-            tooltip: 'Copy number',
+            tooltip: strings.copyNumber,
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: number));
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Copied $number')),
+                SnackBar(content: Text(strings.copiedNumber(number))),
               );
             },
             icon: const Icon(Icons.copy),

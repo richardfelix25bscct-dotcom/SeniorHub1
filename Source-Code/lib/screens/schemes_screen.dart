@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_constants.dart';
+import '../core/app_strings.dart';
 import '../models/government_scheme.dart';
 import '../providers/senior_hub_controller.dart';
 import '../routes/app_routes.dart';
@@ -50,11 +51,21 @@ class _SchemesScreenState extends State<SchemesScreen> {
     });
   }
 
-  bool _matchesQuery(GovernmentScheme scheme, String rawQuery) {
+  bool _matchesQuery(GovernmentScheme scheme, String rawQuery, AppStrings s) {
     final trimmed = rawQuery.trim().toLowerCase();
     if (trimmed.isEmpty) return true;
 
+    final localized = s.schemeContent(scheme);
     final searchable = <String>[
+      // Match both active language and English fields for seamless bilingual search.
+      localized.title,
+      localized.provider,
+      s.categoryLabel(scheme.category),
+      localized.summary,
+      localized.benefits,
+      localized.eligibilitySummary,
+      ...localized.conditions,
+      ...localized.requiredDocuments,
       scheme.title,
       scheme.provider,
       scheme.category.label,
@@ -77,18 +88,19 @@ class _SchemesScreenState extends State<SchemesScreen> {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
+        final s = controller.strings;
         final filtered = controller.schemes.where((scheme) {
           final matchesCategory = _selectedCategory == null || scheme.category == _selectedCategory;
-          return matchesCategory && _matchesQuery(scheme, _searchQuery);
+          return matchesCategory && _matchesQuery(scheme, _searchQuery, s);
         }).toList();
 
         return Scaffold(
           appBar: AppBar(
             automaticallyImplyLeading: widget.showBackButton,
-            title: const Text('Government Schemes'),
+            title: Text(s.schemesTitle),
             actions: [
               IconButton(
-                tooltip: 'Settings',
+                tooltip: s.settingsShortTooltip,
                 onPressed: () => AppRoutes.openSettings(context),
                 icon: const Icon(Icons.settings_outlined),
               ),
@@ -106,10 +118,10 @@ class _SchemesScreenState extends State<SchemesScreen> {
                 controller: _searchController,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search),
-                  hintText: 'Search by name, keyword, or category',
+                  hintText: s.searchSchemesHint,
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
-                          tooltip: 'Clear search',
+                          tooltip: s.clearSearch,
                           onPressed: _clearSearch,
                           icon: const Icon(Icons.close),
                         )
@@ -123,14 +135,14 @@ class _SchemesScreenState extends State<SchemesScreen> {
                 runSpacing: 8,
                 children: [
                   FilterChip(
-                    label: const Text('All'),
+                    label: Text(s.all),
                     selected: _selectedCategory == null,
                     onSelected: (_) => setState(() => _selectedCategory = null),
                   ),
                   for (final category in SchemeCategory.values)
                     FilterChip(
                       avatar: Icon(iconForSchemeCategory(category), size: 18),
-                      label: Text(category.label),
+                      label: Text(s.categoryLabel(category)),
                       selected: _selectedCategory == category,
                       onSelected: (selected) => setState(
                         () => _selectedCategory = selected ? category : null,
@@ -140,22 +152,23 @@ class _SchemesScreenState extends State<SchemesScreen> {
               ),
               const SizedBox(height: 14),
               Text(
-                '${filtered.length} ${filtered.length == 1 ? 'scheme' : 'schemes'} shown (sample data)',
+                s.schemesCountLabel(filtered.length),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
               ),
               const SizedBox(height: 12),
               if (filtered.isEmpty)
                 EmptyStateView(
                   icon: Icons.search_off,
-                  title: 'No matching schemes',
-                  subtitle: 'Try another keyword or clear the selected category.',
-                  actionLabel: 'Clear Filters',
+                  title: s.noMatchingSchemesTitle,
+                  subtitle: s.noMatchingSchemesSubtitle,
+                  actionLabel: s.clearFilters,
                   onAction: _clearFilters,
                 )
               else
                 for (final scheme in filtered) ...[
                   SchemeCard(
                     scheme: scheme,
+                    strings: s,
                     isFavourite: controller.isFavouriteScheme(scheme.id),
                     onTap: () => AppRoutes.push(
                       context,

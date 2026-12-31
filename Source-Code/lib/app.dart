@@ -44,11 +44,12 @@ class _SeniorHubAppState extends State<SeniorHubApp> {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
+        final s = controller.strings;
         final destinations = <Widget>[
           DashboardScreen(controller: controller, onOpenTab: _openTab),
           SchemesScreen(controller: controller, onOpenTab: _openTab),
-          EligibilityScreen(onOpenTab: _openTab),
-          const DocumentsScreen(),
+          EligibilityScreen(controller: controller, onOpenTab: _openTab),
+          DocumentsScreen(controller: controller),
           FavouritesScreen(controller: controller, onOpenTab: _openTab),
         ];
 
@@ -78,7 +79,7 @@ class _SeniorHubAppState extends State<SeniorHubApp> {
             bottomNavigationBar: NavigationBar(
               selectedIndex: _selectedIndex,
               onDestinationSelected: _openTab,
-              destinations: AppRoutes.destinations,
+              destinations: AppRoutes.destinations(s),
             ),
           ),
         );

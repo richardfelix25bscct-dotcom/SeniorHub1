@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_constants.dart';
+import '../core/app_strings.dart';
 import '../models/government_scheme.dart';
 import '../providers/senior_hub_controller.dart';
 import '../routes/app_routes.dart';
@@ -21,11 +22,16 @@ class SchemeDetailScreen extends StatelessWidget {
   final GovernmentScheme scheme;
   final ValueChanged<int> onOpenTab;
 
-  Future<void> _copyLink(BuildContext context, SchemeApplicationLink link) async {
-    await Clipboard.setData(ClipboardData(text: link.url));
+  Future<void> _copyLink(
+    BuildContext context,
+    AppStrings s,
+    String label,
+    String url,
+  ) async {
+    await Clipboard.setData(ClipboardData(text: url));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Copied link: ${link.label}')),
+      SnackBar(content: Text(s.copiedLink(label))),
     );
   }
 
@@ -36,14 +42,16 @@ class SchemeDetailScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
+        final s = controller.strings;
+        final localized = s.schemeContent(scheme);
         final isFav = controller.isFavouriteScheme(scheme.id);
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Scheme Details'),
+            title: Text(s.schemeDetailsTitle),
             actions: [
               IconButton(
-                tooltip: isFav ? 'Remove from Favourites' : 'Save to Favourites',
+                tooltip: isFav ? s.removeFromFavourites : s.saveToFavourites,
                 onPressed: () => controller.toggleFavouriteScheme(scheme.id),
                 icon: Icon(
                   isFav ? Icons.favorite : Icons.favorite_outline,
@@ -77,18 +85,18 @@ class SchemeDetailScreen extends StatelessWidget {
                       spacing: 8,
                       runSpacing: 6,
                       children: [
-                        StatusBadge(label: scheme.category.label, color: colors.primary),
-                        StatusBadge(label: 'Age ${scheme.minAge}+', color: colors.onSurfaceVariant),
+                        StatusBadge(label: s.categoryLabel(scheme.category), color: colors.primary),
+                        StatusBadge(label: s.agePlus(scheme.minAge), color: colors.onSurfaceVariant),
                       ],
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
-              Text(scheme.title, style: Theme.of(context).textTheme.headlineMedium),
+              Text(localized.title, style: Theme.of(context).textTheme.headlineMedium),
               const SizedBox(height: 6),
               Text(
-                'Department: ${scheme.provider}',
+                s.departmentLabel(localized.provider),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(color: colors.onSurfaceVariant),
               ),
               const SizedBox(height: 20),
@@ -98,29 +106,29 @@ class SchemeDetailScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Description', style: Theme.of(context).textTheme.titleMedium),
+                      Text(s.descriptionHeading, style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 6),
-                      Text(scheme.summary, style: Theme.of(context).textTheme.bodyLarge),
+                      Text(localized.summary, style: Theme.of(context).textTheme.bodyLarge),
                       const SizedBox(height: 16),
-                      Text('Benefits', style: Theme.of(context).textTheme.titleMedium),
+                      Text(s.benefitsHeading, style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 6),
-                      Text(scheme.benefits, style: Theme.of(context).textTheme.bodyLarge),
+                      Text(localized.benefits, style: Theme.of(context).textTheme.bodyLarge),
                       const SizedBox(height: 16),
-                      Text('Eligibility', style: Theme.of(context).textTheme.titleMedium),
+                      Text(s.eligibilityHeading, style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 6),
-                      Text(scheme.eligibilitySummary, style: Theme.of(context).textTheme.bodyLarge),
+                      Text(localized.eligibilitySummary, style: Theme.of(context).textTheme.bodyLarge),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: AppConstants.sectionGap),
-              const SectionHeader(title: 'Conditions'),
+              SectionHeader(title: s.conditionsHeading),
               const SizedBox(height: 10),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
-                    children: scheme.conditions
+                    children: localized.conditions
                         .map(
                           (condition) => Padding(
                             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -141,13 +149,13 @@ class SchemeDetailScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppConstants.sectionGap),
-              const SectionHeader(title: 'Required Documents'),
+              SectionHeader(title: s.requiredDocsHeading),
               const SizedBox(height: 10),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
-                    children: scheme.requiredDocuments
+                    children: localized.requiredDocuments
                         .map(
                           (doc) => Padding(
                             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -167,40 +175,46 @@ class SchemeDetailScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppConstants.sectionGap),
-              const SectionHeader(title: 'Official Application Links'),
+              SectionHeader(title: s.officialLinksHeading),
               const SizedBox(height: 10),
-              for (final link in scheme.applicationLinks) ...[
-                Card(
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    leading: CircleAvatar(
-                      backgroundColor: colors.primaryContainer,
-                      child: Icon(Icons.open_in_new, color: colors.onPrimaryContainer),
-                    ),
-                    title: Text(link.label, style: Theme.of(context).textTheme.titleMedium),
-                    subtitle: Text(
-                      link.url,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.primary),
-                    ),
-                    trailing: IconButton(
-                      tooltip: 'Copy application link',
-                      onPressed: () => _copyLink(context, link),
-                      icon: const Icon(Icons.copy),
-                    ),
-                    onTap: () => _copyLink(context, link),
-                  ),
+              for (var i = 0; i < scheme.applicationLinks.length; i++) ...[
+                Builder(
+                  builder: (context) {
+                    final link = scheme.applicationLinks[i];
+                    final label = i < localized.linkLabels.length ? localized.linkLabels[i] : link.label;
+                    return Card(
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        leading: CircleAvatar(
+                          backgroundColor: colors.primaryContainer,
+                          child: Icon(Icons.open_in_new, color: colors.onPrimaryContainer),
+                        ),
+                        title: Text(label, style: Theme.of(context).textTheme.titleMedium),
+                        subtitle: Text(
+                          link.url,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.primary),
+                        ),
+                        trailing: IconButton(
+                          tooltip: s.copyLink,
+                          onPressed: () => _copyLink(context, s, label, link.url),
+                          icon: const Icon(Icons.copy),
+                        ),
+                        onTap: () => _copyLink(context, s, label, link.url),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 10),
               ],
               Text(
-                'Sample URLs shown for offline demo. Replace with verified official portal links before production release.',
+                s.sampleLinksNote,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
               ),
               const SizedBox(height: 20),
               FilledButton.icon(
                 onPressed: () => controller.toggleFavouriteScheme(scheme.id),
                 icon: Icon(isFav ? Icons.favorite : Icons.favorite_outline),
-                label: Text(isFav ? 'Saved in Favourites' : 'Save to Favourites'),
+                label: Text(isFav ? s.savedInFavourites : s.saveToFavourites),
               ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
@@ -209,7 +223,7 @@ class SchemeDetailScreen extends StatelessWidget {
                   onOpenTab(AppRoutes.documentsTab);
                 },
                 icon: const Icon(Icons.folder_outlined),
-                label: const Text('Open Documents Checklist'),
+                label: Text(s.openDocumentsChecklist),
               ),
             ],
           ),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/app_strings.dart';
 import '../providers/senior_hub_controller.dart';
 import '../screens/documents_screen.dart';
 import '../screens/eligibility_screen.dart';
@@ -31,33 +32,33 @@ abstract final class AppRoutes {
     favourites,
   ];
 
-  static const List<NavigationDestination> destinations = [
-    NavigationDestination(
-      icon: Icon(Icons.home_outlined),
-      selectedIcon: Icon(Icons.home),
-      label: 'Home',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.account_balance_outlined),
-      selectedIcon: Icon(Icons.account_balance),
-      label: 'Schemes',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.fact_check_outlined),
-      selectedIcon: Icon(Icons.fact_check),
-      label: 'Eligibility',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.folder_outlined),
-      selectedIcon: Icon(Icons.folder),
-      label: 'Documents',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.favorite_outline),
-      selectedIcon: Icon(Icons.favorite),
-      label: 'Favourites',
-    ),
-  ];
+  static List<NavigationDestination> destinations(AppStrings s) => [
+        NavigationDestination(
+          icon: const Icon(Icons.home_outlined),
+          selectedIcon: const Icon(Icons.home),
+          label: s.navHome,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.account_balance_outlined),
+          selectedIcon: const Icon(Icons.account_balance),
+          label: s.navSchemes,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.fact_check_outlined),
+          selectedIcon: const Icon(Icons.fact_check),
+          label: s.navEligibility,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.folder_outlined),
+          selectedIcon: const Icon(Icons.folder),
+          label: s.navDocuments,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.favorite_outline),
+          selectedIcon: const Icon(Icons.favorite),
+          label: s.navFavourites,
+        ),
+      ];
 
   static int? tabIndexForRoute(String routeName) {
     final index = tabRoutes.indexOf(routeName);
@@ -93,6 +94,7 @@ abstract final class AppRoutes {
         return MaterialPageRoute<void>(
           settings: routeSettings,
           builder: (_) => EligibilityScreen(
+            controller: controller,
             onOpenTab: onOpenTab,
             showBackButton: true,
           ),
@@ -100,7 +102,10 @@ abstract final class AppRoutes {
       case documents:
         return MaterialPageRoute<void>(
           settings: routeSettings,
-          builder: (_) => const DocumentsScreen(showBackButton: true),
+          builder: (_) => DocumentsScreen(
+            controller: controller,
+            showBackButton: true,
+          ),
         );
       case favourites:
         return MaterialPageRoute<void>(

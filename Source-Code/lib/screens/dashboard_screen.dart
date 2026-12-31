@@ -26,6 +26,7 @@ class DashboardScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final profile = controller.profile;
     final primaryContact = controller.primaryContact;
+    final s = controller.strings;
 
     return SafeArea(
       child: ListView(
@@ -44,12 +45,12 @@ class DashboardScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Welcome, ${profile.displayName}',
+                      s.welcomeUser(profile.displayName),
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${DateFormatters.greetingForHour(now.hour)} · ${DateFormatters.fullDate(now)}',
+                      '${s.greetingForHour(now.hour)} · ${DateFormatters.fullDate(now)}',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -59,7 +60,7 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               IconButton.filledTonal(
-                tooltip: 'Settings & Accessibility',
+                tooltip: s.settingsTooltip,
                 onPressed: () => AppRoutes.openSettings(context),
                 icon: const Icon(Icons.settings_outlined),
               ),
@@ -67,20 +68,19 @@ class DashboardScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           ActionHeroCard(
-            eyebrow: 'Welcome to SeniorHub',
-            title: 'Your guide to senior benefits',
-            subtitle:
-                'Explore government schemes, check your eligibility, and keep important documents ready in one simple place.',
-            buttonLabel: 'Explore Schemes',
+            eyebrow: s.homeHeroEyebrow,
+            title: s.homeHeroTitle,
+            subtitle: s.homeHeroSubtitle,
+            buttonLabel: s.exploreSchemes,
             buttonIcon: Icons.account_balance_outlined,
             onPressed: () => onOpenTab(AppRoutes.schemesTab),
           ),
           const SizedBox(height: AppConstants.sectionGap),
-          const SectionHeader(title: 'Quick Navigation'),
+          SectionHeader(title: s.quickNavigation),
           const SizedBox(height: 12),
           NavigationFeatureCard(
-            title: 'Government Schemes',
-            subtitle: 'Browse pension, healthcare, and concession programs.',
+            title: s.cardGovSchemesTitle,
+            subtitle: s.cardGovSchemesSubtitle,
             icon: Icons.account_balance_outlined,
             iconBackgroundColor: colors.primaryContainer,
             iconColor: colors.onPrimaryContainer,
@@ -88,8 +88,8 @@ class DashboardScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           NavigationFeatureCard(
-            title: 'Eligibility Checker',
-            subtitle: 'Find out which senior benefits match your profile.',
+            title: s.cardEligibilityTitle,
+            subtitle: s.cardEligibilitySubtitle,
             icon: Icons.fact_check_outlined,
             iconBackgroundColor: colors.secondaryContainer,
             iconColor: colors.onSecondaryContainer,
@@ -97,8 +97,8 @@ class DashboardScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           NavigationFeatureCard(
-            title: 'Documents',
-            subtitle: 'View checklists for ID, age, address, and bank proofs.',
+            title: s.cardDocumentsTitle,
+            subtitle: s.cardDocumentsSubtitle,
             icon: Icons.folder_outlined,
             iconBackgroundColor: colors.tertiaryContainer,
             iconColor: colors.onTertiaryContainer,
@@ -106,8 +106,8 @@ class DashboardScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           NavigationFeatureCard(
-            title: 'Favourites',
-            subtitle: 'Quickly return to schemes you saved for later.',
+            title: s.cardFavouritesTitle,
+            subtitle: s.cardFavouritesSubtitle,
             icon: Icons.favorite_outline,
             iconBackgroundColor: colors.errorContainer,
             iconColor: colors.onErrorContainer,
@@ -115,9 +115,10 @@ class DashboardScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppConstants.sectionGap),
           EmergencySosBanner(
+            title: s.emergencyBannerTitle,
             contactLabel: primaryContact != null
-                ? 'Primary: ${primaryContact.name} · ${primaryContact.phoneNumber}'
-                : 'View emergency numbers and Medical ID',
+                ? s.emergencyBannerPrimary(primaryContact.name, primaryContact.phoneNumber)
+                : s.emergencyBannerFallback,
             onTap: () => showEmergencySheet(context, controller),
           ),
         ],

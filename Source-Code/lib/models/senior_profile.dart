@@ -11,6 +11,7 @@ class SeniorProfile {
     this.conditions = '',
     this.primaryPhysician = '',
     this.themeMode = 'system',
+    this.languageCode = 'en',
     this.textScale = 1.0,
     this.caregiverPinHash,
     required this.updatedAt,
@@ -25,6 +26,7 @@ class SeniorProfile {
   final String conditions;
   final String primaryPhysician;
   final String themeMode;
+  final String languageCode;
   final double textScale;
   final String? caregiverPinHash;
   final DateTime updatedAt;
@@ -47,6 +49,7 @@ class SeniorProfile {
     String? conditions,
     String? primaryPhysician,
     String? themeMode,
+    String? languageCode,
     double? textScale,
     String? caregiverPinHash,
     bool clearCaregiverPin = false,
@@ -62,6 +65,7 @@ class SeniorProfile {
       conditions: conditions ?? this.conditions,
       primaryPhysician: primaryPhysician ?? this.primaryPhysician,
       themeMode: themeMode ?? this.themeMode,
+      languageCode: languageCode ?? this.languageCode,
       textScale: textScale ?? this.textScale,
       caregiverPinHash: clearCaregiverPin ? null : (caregiverPinHash ?? this.caregiverPinHash),
       updatedAt: updatedAt ?? this.updatedAt,
@@ -78,6 +82,7 @@ class SeniorProfile {
         'conditions': conditions,
         'primaryPhysician': primaryPhysician,
         'themeMode': themeMode,
+        'languageCode': languageCode,
         'textScale': textScale,
         'caregiverPinHash': caregiverPinHash,
         'updatedAt': updatedAt.toIso8601String(),
@@ -93,6 +98,7 @@ class SeniorProfile {
         conditions: json['conditions'] as String? ?? '',
         primaryPhysician: json['primaryPhysician'] as String? ?? '',
         themeMode: json['themeMode'] as String? ?? 'system',
+        languageCode: json['languageCode'] as String? ?? 'en',
         textScale: (json['textScale'] as num?)?.toDouble() ?? 1.0,
         caregiverPinHash: json['caregiverPinHash'] as String?,
         updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ?? DateTime.now(),
@@ -108,6 +114,7 @@ class SeniorProfile {
         conditions: 'Hypertension, Mild Osteoarthritis',
         primaryPhysician: 'Dr. Anita Sharma',
         themeMode: 'system',
+        languageCode: 'en',
         textScale: 1.0,
         updatedAt: DateTime.now(),
       );

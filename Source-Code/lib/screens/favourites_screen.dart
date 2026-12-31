@@ -24,14 +24,15 @@ class FavouritesScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
+        final s = controller.strings;
         final favourites = controller.favouriteSchemes;
         return Scaffold(
           appBar: AppBar(
             automaticallyImplyLeading: showBackButton,
-            title: const Text('Favourites'),
+            title: Text(s.favouritesTitle),
             actions: [
               IconButton(
-                tooltip: 'Settings',
+                tooltip: s.settingsShortTooltip,
                 onPressed: () => AppRoutes.openSettings(context),
                 icon: const Icon(Icons.settings_outlined),
               ),
@@ -48,15 +49,16 @@ class FavouritesScreen extends StatelessWidget {
               if (favourites.isEmpty)
                 EmptyStateView(
                   icon: Icons.favorite_outline,
-                  title: 'No favourite schemes yet',
-                  subtitle: 'Tap the heart icon on any scheme to save it here for quick access.',
-                  actionLabel: 'Browse Schemes',
+                  title: s.noFavouritesTitle,
+                  subtitle: s.noFavouritesSubtitle,
+                  actionLabel: s.browseSchemes,
                   onAction: () => onOpenTab(AppRoutes.schemesTab),
                 )
               else
                 for (final scheme in favourites) ...[
                   SchemeCard(
                     scheme: scheme,
+                    strings: s,
                     isFavourite: true,
                     onTap: () => AppRoutes.push(
                       context,

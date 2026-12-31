@@ -6,10 +6,12 @@ import '../theme/app_theme.dart';
 class EmergencySosBanner extends StatelessWidget {
   const EmergencySosBanner({
     super.key,
+    this.title = 'Emergency & Medical ID',
     required this.contactLabel,
     required this.onTap,
   });
 
+  final String title;
   final String contactLabel;
   final VoidCallback onTap;
 
@@ -38,9 +40,9 @@ class EmergencySosBanner extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Emergency & Medical ID',
-                      style: TextStyle(
+                    Text(
+                      title,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 17,
                         fontWeight: FontWeight.w800,

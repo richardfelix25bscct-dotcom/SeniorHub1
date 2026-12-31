@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/app_strings.dart';
 import '../models/government_scheme.dart';
 import 'status_badge.dart';
 
@@ -14,12 +15,14 @@ class SchemeCard extends StatelessWidget {
   const SchemeCard({
     super.key,
     required this.scheme,
+    required this.strings,
     required this.isFavourite,
     required this.onTap,
     required this.onToggleFavourite,
   });
 
   final GovernmentScheme scheme;
+  final AppStrings strings;
   final bool isFavourite;
   final VoidCallback onTap;
   final VoidCallback onToggleFavourite;
@@ -27,6 +30,7 @@ class SchemeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final localized = strings.schemeContent(scheme);
     final (badgeColor, iconBg, iconFg) = switch (scheme.category) {
       SchemeCategory.pension => (colors.primary, colors.primaryContainer, colors.onPrimaryContainer),
       SchemeCategory.healthcare => (colors.secondary, colors.secondaryContainer, colors.onSecondaryContainer),
@@ -61,14 +65,14 @@ class SchemeCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          scheme.title,
+                          localized.title,
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          scheme.provider,
+                          localized.provider,
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                 color: colors.onSurfaceVariant,
                               ),
@@ -77,7 +81,7 @@ class SchemeCard extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: isFavourite ? 'Remove from Favourites' : 'Save to Favourites',
+                    tooltip: isFavourite ? strings.removeFromFavourites : strings.saveToFavourites,
                     onPressed: onToggleFavourite,
                     icon: Icon(
                       isFavourite ? Icons.favorite : Icons.favorite_outline,
@@ -91,13 +95,13 @@ class SchemeCard extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 6,
                 children: [
-                  StatusBadge(label: scheme.category.label, color: badgeColor),
-                  StatusBadge(label: 'Age ${scheme.minAge}+', color: colors.onSurfaceVariant),
+                  StatusBadge(label: strings.categoryLabel(scheme.category), color: badgeColor),
+                  StatusBadge(label: strings.agePlus(scheme.minAge), color: colors.onSurfaceVariant),
                 ],
               ),
               const SizedBox(height: 10),
               Text(
-                scheme.summary,
+                localized.summary,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 10),
@@ -109,7 +113,7 @@ class SchemeCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  'Benefit: ${scheme.benefits}',
+                  strings.benefitPrefix(localized.benefits),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),

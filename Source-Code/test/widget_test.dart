@@ -302,5 +302,53 @@ void main() {
       expect(find.text('Emergency Services'), findsOneWidget);
       expect(find.text('Medical ID Card'), findsOneWidget);
     });
+
+    test('Persists language preference and translates every scheme to Tamil', () async {
+      final controller = await _createController();
+      expect(controller.languageCode, 'en');
+      expect(controller.isTamil, isFalse);
+
+      await controller.setLanguageCode('ta');
+      expect(controller.languageCode, 'ta');
+      expect(controller.isTamil, isTrue);
+
+      for (final scheme in controller.schemes) {
+        final ta = controller.strings.schemeContent(scheme);
+        expect(ta.title, isNot(scheme.title));
+        expect(ta.provider, isNot(scheme.provider));
+        expect(ta.summary, isNot(scheme.summary));
+        expect(ta.requiredDocuments.length, scheme.requiredDocuments.length);
+        expect(ta.linkLabels.length, scheme.applicationLinks.length);
+      }
+    });
+
+    testWidgets('Switches between English and Tamil from Settings', (tester) async {
+      final controller = await _createController();
+      await tester.pumpWidget(SeniorHubApp(controller: controller));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Settings & Accessibility'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('தமிழ்'));
+      await tester.pumpAndSettle();
+      expect(find.text('அமைப்புகள் & அணுகல்'), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      final navBar = find.byType(NavigationBar);
+      expect(find.descendant(of: navBar, matching: find.text('முகப்பு')), findsOneWidget);
+      expect(find.descendant(of: navBar, matching: find.text('திட்டங்கள்')), findsOneWidget);
+      expect(find.descendant(of: navBar, matching: find.text('தகுதி')), findsOneWidget);
+      expect(find.descendant(of: navBar, matching: find.text('ஆவணங்கள்')), findsOneWidget);
+      expect(find.descendant(of: navBar, matching: find.text('பிடித்தவை')), findsOneWidget);
+      expect(find.text('வணக்கம், Margaret'), findsOneWidget);
+
+      await tester.tap(find.descendant(of: navBar, matching: find.text('திட்டங்கள்')));
+      await tester.pumpAndSettle();
+      expect(find.text('முதியோர் மாதாந்திர ஓய்வூதியத் திட்டம்'), findsOneWidget);
+      expect(find.widgetWithText(FilterChip, 'ஓய்வூதியம்'), findsOneWidget);
+    });
   });
 }

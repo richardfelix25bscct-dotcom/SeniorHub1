@@ -63,32 +63,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Profile & Medical ID saved.')),
+      SnackBar(content: Text(widget.controller.strings.profileSavedMsg)),
     );
   }
 
   Future<void> _configurePin() async {
+    final s = widget.controller.strings;
     final pinController = TextEditingController();
     String? errorText;
     final saved = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: Text(widget.controller.profile.hasCaregiverPin ? 'Change Caregiver PIN' : 'Set Caregiver PIN'),
+          title: Text(widget.controller.profile.hasCaregiverPin ? s.changePin : s.setPin),
           content: TextField(
             controller: pinController,
             keyboardType: TextInputType.number,
             maxLength: 4,
             obscureText: true,
             decoration: InputDecoration(
-              labelText: 'New 4-digit PIN',
+              labelText: '4-digit PIN',
               errorText: errorText,
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('Cancel'),
+              child: Text(s.cancel),
             ),
             FilledButton(
               onPressed: () {
@@ -99,7 +100,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 }
                 Navigator.of(ctx).pop(true);
               },
-              child: const Text('Save PIN'),
+              child: Text(s.save),
             ),
           ],
         ),
@@ -111,7 +112,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await widget.controller.setCaregiverPin(pinValue);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Caregiver PIN enabled and locked.')),
+        SnackBar(content: Text(widget.controller.strings.caregiverPinLocked)),
       );
     }
   }
@@ -120,18 +121,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final allowed = await ensureCaregiverAccess(context, widget.controller);
     if (!allowed || !mounted) return;
     await widget.controller.clearCaregiverPin();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Caregiver PIN removed.')),
-    );
   }
 
   Future<void> _resetDemo() async {
+    final s = widget.controller.strings;
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Reset demo data?',
-      message: 'This restores the original sample medications, appointments, contacts, and check-ins.',
-      confirmLabel: 'Reset Data',
+      title: s.resetDemoTitle,
+      message: s.resetDemoMessage,
+      confirmLabel: s.resetConfirm,
       destructive: true,
     );
     if (confirmed) {
@@ -145,7 +143,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _conditionsController.text = p.conditions;
       _physicianController.text = p.primaryPhysician;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sample data restored.')),
+        SnackBar(content: Text(widget.controller.strings.sampleRestoredMsg)),
       );
     }
   }
@@ -157,13 +155,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (context, _) {
         final controller = widget.controller;
         final profile = controller.profile;
+        final s = controller.strings;
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Settings & Accessibility')),
+          appBar: AppBar(title: Text(s.settingsTitle)),
           body: ListView(
             padding: const EdgeInsets.all(AppConstants.screenPaddingH),
             children: [
-              const SectionHeader(title: 'Display & Text Size'),
+              SectionHeader(title: s.languageSection),
               const SizedBox(height: 10),
               Card(
                 child: Padding(
@@ -171,26 +170,63 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Appearance', style: Theme.of(context).textTheme.titleMedium),
+                      Text(
+                        s.languageDescription,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<String>(
+                          segments: const [
+                            ButtonSegment(
+                              value: 'en',
+                              icon: Icon(Icons.language),
+                              label: Text('English'),
+                            ),
+                            ButtonSegment(
+                              value: 'ta',
+                              icon: Icon(Icons.translate),
+                              label: Text('தமிழ்'),
+                            ),
+                          ],
+                          selected: {controller.languageCode},
+                          onSelectionChanged: (v) => controller.setLanguageCode(v.first),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppConstants.sectionGap),
+              SectionHeader(title: s.displaySection),
+              const SizedBox(height: 10),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(s.appearanceLabel, style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 10),
                       SegmentedButton<String>(
-                        segments: const [
-                          ButtonSegment(value: 'system', label: Text('System')),
-                          ButtonSegment(value: 'light', label: Text('Light')),
-                          ButtonSegment(value: 'dark', label: Text('Dark')),
+                        segments: [
+                          ButtonSegment(value: 'system', label: Text(s.themeSystem)),
+                          ButtonSegment(value: 'light', label: Text(s.themeLight)),
+                          ButtonSegment(value: 'dark', label: Text(s.themeDark)),
                         ],
                         selected: {profile.themeMode},
                         onSelectionChanged: (v) => controller.setThemeMode(v.first),
                       ),
                       const SizedBox(height: 18),
-                      Text('Text Size', style: Theme.of(context).textTheme.titleMedium),
+                      Text(s.textSizeLabel, style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 10),
                       SegmentedButton<double>(
                         segments: AppConstants.textScaleOptions
                             .map(
                               (scale) => ButtonSegment<double>(
                                 value: scale,
-                                label: Text(AppConstants.textScaleLabel(scale)),
+                                label: Text(s.textScaleName(scale)),
                               ),
                             )
                             .toList(),
@@ -202,7 +238,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: AppConstants.sectionGap),
-              const SectionHeader(title: 'Profile & Medical ID'),
+              SectionHeader(title: s.profileSection),
               const SizedBox(height: 10),
               Card(
                 child: Padding(
@@ -211,32 +247,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     children: [
                       TextField(
                         controller: _fullNameController,
-                        decoration: const InputDecoration(labelText: 'Full name'),
+                        decoration: InputDecoration(labelText: s.fullNameLabel),
                       ),
                       const SizedBox(height: 12),
                       TextField(
                         controller: _preferredNameController,
-                        decoration: const InputDecoration(labelText: 'Preferred greeting name'),
+                        decoration: InputDecoration(labelText: s.preferredNameLabel),
                       ),
                       const SizedBox(height: 12),
                       TextField(
                         controller: _bloodTypeController,
-                        decoration: const InputDecoration(labelText: 'Blood type'),
+                        decoration: InputDecoration(labelText: s.bloodTypeLabel),
                       ),
                       const SizedBox(height: 12),
                       TextField(
                         controller: _allergiesController,
-                        decoration: const InputDecoration(labelText: 'Allergies'),
+                        decoration: InputDecoration(labelText: s.allergiesLabel),
                       ),
                       const SizedBox(height: 12),
                       TextField(
                         controller: _conditionsController,
-                        decoration: const InputDecoration(labelText: 'Medical conditions'),
+                        decoration: InputDecoration(labelText: s.conditionsLabel),
                       ),
                       const SizedBox(height: 12),
                       TextField(
                         controller: _physicianController,
-                        decoration: const InputDecoration(labelText: 'Primary physician'),
+                        decoration: InputDecoration(labelText: s.physicianLabel),
                       ),
                       const SizedBox(height: 16),
                       SizedBox(
@@ -244,7 +280,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         child: FilledButton.icon(
                           onPressed: _saveProfile,
                           icon: const Icon(Icons.save),
-                          label: const Text('Save Profile & Medical ID'),
+                          label: Text(s.saveProfileButton),
                         ),
                       ),
                     ],
@@ -252,7 +288,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: AppConstants.sectionGap),
-              const SectionHeader(title: 'Caregiver Mode PIN'),
+              SectionHeader(title: s.caregiverPinSection),
               const SizedBox(height: 10),
               Card(
                 child: Padding(
@@ -263,9 +299,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Text(
                         profile.hasCaregiverPin
                             ? (controller.isCaregiverUnlocked
-                                ? 'PIN is set (currently unlocked for edits).'
-                                : 'PIN is set and locked to prevent accidental edits.')
-                            : 'Optional 4-digit PIN to guard medication, appointment, and contact edits.',
+                                ? s.caregiverPinUnlocked
+                                : s.caregiverPinLocked)
+                            : s.caregiverPinHint,
                       ),
                       const SizedBox(height: 14),
                       Wrap(
@@ -275,18 +311,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           FilledButton.tonalIcon(
                             onPressed: _configurePin,
                             icon: const Icon(Icons.lock_outline),
-                            label: Text(profile.hasCaregiverPin ? 'Change PIN' : 'Set PIN'),
+                            label: Text(profile.hasCaregiverPin ? s.changePin : s.setPin),
                           ),
                           if (profile.hasCaregiverPin && controller.isCaregiverUnlocked)
                             OutlinedButton.icon(
                               onPressed: controller.lockCaregiverMode,
                               icon: const Icon(Icons.lock),
-                              label: const Text('Lock Now'),
+                              label: Text(s.lockNow),
                             ),
                           if (profile.hasCaregiverPin)
                             TextButton(
                               onPressed: _removePin,
-                              child: const Text('Remove PIN'),
+                              child: Text(s.removePin),
                             ),
                         ],
                       ),
@@ -295,12 +331,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: AppConstants.sectionGap),
-              const SectionHeader(title: 'Data'),
+              SectionHeader(title: s.dataSection),
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: _resetDemo,
                 icon: const Icon(Icons.restore),
-                label: const Text('Restore Sample Demo Data'),
+                label: Text(s.restoreDemoData),
               ),
               const SizedBox(height: 20),
             ],

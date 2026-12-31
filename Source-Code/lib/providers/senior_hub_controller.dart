@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/app_strings.dart';
 import '../core/storage_keys.dart';
 import '../models/appointment.dart';
 import '../models/care_guide.dart';
@@ -104,6 +105,10 @@ class SeniorHubController extends ChangeNotifier {
         return ThemeMode.system;
     }
   }
+
+  String get languageCode => _profile.languageCode;
+  bool get isTamil => languageCode == 'ta';
+  AppStrings get strings => AppStrings.of(languageCode);
 
   double get textScale => _profile.textScale;
 
@@ -243,6 +248,11 @@ class SeniorHubController extends ChangeNotifier {
 
   Future<void> setThemeMode(String mode) async {
     await updateProfile(_profile.copyWith(themeMode: mode));
+  }
+
+  Future<void> setLanguageCode(String code) async {
+    final normalized = code == 'ta' ? 'ta' : 'en';
+    await updateProfile(_profile.copyWith(languageCode: normalized));
   }
 
   Future<void> setTextScale(double scale) async {

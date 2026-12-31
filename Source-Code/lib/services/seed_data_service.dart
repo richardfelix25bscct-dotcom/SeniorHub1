@@ -255,7 +255,22 @@ abstract final class SeedDataService {
           summary: 'Direct monthly income support for eligible older adults aged 60 and above.',
           benefits: 'Monthly stipend transferred directly to the linked bank account.',
           eligibilitySummary: 'Age 60+ with verified residency and annual income within the program limit.',
+          conditions: [
+            'Applicant must maintain an active single or joint bank account.',
+            'Annual life verification may be required to continue payouts.',
+            'Cannot be combined with duplicate state old-age pension schemes.',
+          ],
           requiredDocuments: ['Identity Proof', 'Age Proof', 'Address Proof', 'Bank Details'],
+          applicationLinks: [
+            SchemeApplicationLink(
+              label: 'Official Pension Portal (Sample)',
+              url: 'https://example.gov/senior-pension-apply',
+            ),
+            SchemeApplicationLink(
+              label: 'Application Guidelines PDF (Sample)',
+              url: 'https://example.gov/senior-pension-guide',
+            ),
+          ],
           minAge: 60,
         ),
         GovernmentScheme(
@@ -266,7 +281,17 @@ abstract final class SeedDataService {
           summary: 'Higher interest rate savings deposit scheme designed for retirement security.',
           benefits: 'Quarterly interest payouts with preferential senior citizen rates.',
           eligibilitySummary: 'Age 60+ (or 55+ for eligible retirees) with a single or joint bank account.',
+          conditions: [
+            'Deposit limit and lock-in period follow current treasury rules.',
+            'Early withdrawal may incur a nominal interest penalty.',
+          ],
           requiredDocuments: ['Identity Proof', 'Age Proof', 'Bank Details'],
+          applicationLinks: [
+            SchemeApplicationLink(
+              label: 'Treasury Savings Enrollment (Sample)',
+              url: 'https://example.gov/senior-savings-portal',
+            ),
+          ],
           minAge: 60,
         ),
         GovernmentScheme(
@@ -277,7 +302,21 @@ abstract final class SeedDataService {
           summary: 'Annual hospitalization and diagnostic coverage at empanelled clinics and hospitals.',
           benefits: 'Cashless inpatient care and subsidized annual preventive check-ups.',
           eligibilitySummary: 'Age 60+ with valid government ID and registered family details.',
+          conditions: [
+            'Cashless benefits apply only at network/empanelled hospitals.',
+            'Pre-existing condition coverage follows scheme waiting-period terms.',
+          ],
           requiredDocuments: ['Identity Proof', 'Age Proof', 'Address Proof'],
+          applicationLinks: [
+            SchemeApplicationLink(
+              label: 'Health Card Registration (Sample)',
+              url: 'https://example.gov/senior-health-card',
+            ),
+            SchemeApplicationLink(
+              label: 'Find Empanelled Hospitals (Sample)',
+              url: 'https://example.gov/senior-health-hospitals',
+            ),
+          ],
           minAge: 60,
         ),
         GovernmentScheme(
@@ -288,7 +327,17 @@ abstract final class SeedDataService {
           summary: 'Reduced prices on generic prescriptions for chronic conditions.',
           benefits: 'Discounts on blood pressure, diabetes, cardiac, and vision medications.',
           eligibilitySummary: 'Age 60+ holding a valid doctor prescription from a recognized clinic.',
+          conditions: [
+            'Valid dated prescription is required at each refill.',
+            'Discount applies to approved generic medicine formulations.',
+          ],
           requiredDocuments: ['Identity Proof', 'Age Proof'],
+          applicationLinks: [
+            SchemeApplicationLink(
+              label: 'Pharmacy Program Locator (Sample)',
+              url: 'https://example.gov/essential-medicines',
+            ),
+          ],
           minAge: 60,
         ),
         GovernmentScheme(
@@ -299,7 +348,17 @@ abstract final class SeedDataService {
           summary: 'Discounted local bus, metro, and commuter rail passes for seniors.',
           benefits: 'Concessional monthly passes and priority seating on public transit.',
           eligibilitySummary: 'Age 60+ with verified age and local residency proof.',
+          conditions: [
+            'Pass is non-transferable and valid only for the named holder.',
+            'Must carry original ID card when requested during inspection.',
+          ],
           requiredDocuments: ['Identity Proof', 'Age Proof', 'Address Proof'],
+          applicationLinks: [
+            SchemeApplicationLink(
+              label: 'Apply for Senior Transit Pass (Sample)',
+              url: 'https://example.gov/senior-transit-pass',
+            ),
+          ],
           minAge: 60,
         ),
         GovernmentScheme(
@@ -310,7 +369,17 @@ abstract final class SeedDataService {
           summary: 'Reduced fares and lower-berth preference on intercity train routes.',
           benefits: 'Eligible fare concessions and assisted boarding requests on booking.',
           eligibilitySummary: 'Age 65+ (or 60+ where applicable) carrying age proof while travelling.',
+          conditions: [
+            'Concession percentage varies by train class and peak season.',
+            'Age proof must be presented alongside the ticket during travel.',
+          ],
           requiredDocuments: ['Identity Proof', 'Age Proof'],
+          applicationLinks: [
+            SchemeApplicationLink(
+              label: 'Rail Senior Booking Portal (Sample)',
+              url: 'https://example.gov/senior-rail-concession',
+            ),
+          ],
           minAge: 65,
         ),
         GovernmentScheme(
@@ -321,7 +390,17 @@ abstract final class SeedDataService {
           summary: 'Seasonal electricity and water bill rebate for qualifying senior households.',
           benefits: 'Automatic billing credit applied directly to eligible utility accounts.',
           eligibilitySummary: 'Age 65+ residing at the registered service address.',
+          conditions: [
+            'Utility connection must be registered under the applicant or spouse name.',
+            'Applies to one primary residential address per household.',
+          ],
           requiredDocuments: ['Identity Proof', 'Address Proof', 'Age Proof'],
+          applicationLinks: [
+            SchemeApplicationLink(
+              label: 'Utility Rebate Application (Sample)',
+              url: 'https://example.gov/utility-relief-apply',
+            ),
+          ],
           minAge: 65,
         ),
         GovernmentScheme(
@@ -332,7 +411,17 @@ abstract final class SeedDataService {
           summary: 'Volunteer guidance for senior tax returns, wills, and consumer rights.',
           benefits: 'One-on-one in-person or phone sessions at zero cost.',
           eligibilitySummary: 'Open to all senior citizens aged 60 and above.',
+          conditions: [
+            'Advance appointment booking is recommended during tax season.',
+            'Bring copies only when possible; clinics do not retain original IDs.',
+          ],
           requiredDocuments: ['Identity Proof', 'Age Proof'],
+          applicationLinks: [
+            SchemeApplicationLink(
+              label: 'Book Legal & Tax Clinic Slot (Sample)',
+              url: 'https://example.gov/senior-legal-clinic',
+            ),
+          ],
           minAge: 60,
         ),
       ];

@@ -8,6 +8,16 @@ enum SchemeCategory {
   final String label;
 }
 
+class SchemeApplicationLink {
+  const SchemeApplicationLink({
+    required this.label,
+    required this.url,
+  });
+
+  final String label;
+  final String url;
+}
+
 class GovernmentScheme {
   const GovernmentScheme({
     required this.id,
@@ -17,17 +27,21 @@ class GovernmentScheme {
     required this.summary,
     required this.benefits,
     required this.eligibilitySummary,
+    required this.conditions,
     required this.requiredDocuments,
+    required this.applicationLinks,
     required this.minAge,
   });
 
   final String id;
   final String title;
   final SchemeCategory category;
-  final String provider;
-  final String summary;
+  final String provider; // Issuing department / ministry
+  final String summary; // Scheme description
   final String benefits;
   final String eligibilitySummary;
+  final List<String> conditions;
   final List<String> requiredDocuments;
+  final List<SchemeApplicationLink> applicationLinks;
   final int minAge;
 }

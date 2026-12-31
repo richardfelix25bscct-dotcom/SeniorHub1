@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_constants.dart';
@@ -19,6 +20,14 @@ class SchemeDetailScreen extends StatelessWidget {
   final SeniorHubController controller;
   final GovernmentScheme scheme;
   final ValueChanged<int> onOpenTab;
+
+  Future<void> _copyLink(BuildContext context, SchemeApplicationLink link) async {
+    await Clipboard.setData(ClipboardData(text: link.url));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Copied link: ${link.label}')),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +53,12 @@ class SchemeDetailScreen extends StatelessWidget {
             ],
           ),
           body: ListView(
-            padding: const EdgeInsets.all(AppConstants.screenPaddingH),
+            padding: const EdgeInsets.fromLTRB(
+              AppConstants.screenPaddingH,
+              12,
+              AppConstants.screenPaddingH,
+              32,
+            ),
             children: [
               Row(
                 children: [
@@ -72,23 +86,23 @@ class SchemeDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(scheme.title, style: Theme.of(context).textTheme.headlineMedium),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Text(
-                scheme.provider,
+                'Department: ${scheme.provider}',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(color: colors.onSurfaceVariant),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Overview', style: Theme.of(context).textTheme.titleMedium),
+                      Text('Description', style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 6),
                       Text(scheme.summary, style: Theme.of(context).textTheme.bodyLarge),
                       const SizedBox(height: 16),
-                      Text('Key Benefits', style: Theme.of(context).textTheme.titleMedium),
+                      Text('Benefits', style: Theme.of(context).textTheme.titleMedium),
                       const SizedBox(height: 6),
                       Text(scheme.benefits, style: Theme.of(context).textTheme.bodyLarge),
                       const SizedBox(height: 16),
@@ -100,7 +114,34 @@ class SchemeDetailScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppConstants.sectionGap),
-              const SectionHeader(title: 'Documents Needed'),
+              const SectionHeader(title: 'Conditions'),
+              const SizedBox(height: 10),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: scheme.conditions
+                        .map(
+                          (condition) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(Icons.info_outline, color: colors.secondary, size: 22),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(condition, style: Theme.of(context).textTheme.bodyLarge),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppConstants.sectionGap),
+              const SectionHeader(title: 'Required Documents'),
               const SizedBox(height: 10),
               Card(
                 child: Padding(
@@ -124,6 +165,36 @@ class SchemeDetailScreen extends StatelessWidget {
                         .toList(),
                   ),
                 ),
+              ),
+              const SizedBox(height: AppConstants.sectionGap),
+              const SectionHeader(title: 'Official Application Links'),
+              const SizedBox(height: 10),
+              for (final link in scheme.applicationLinks) ...[
+                Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    leading: CircleAvatar(
+                      backgroundColor: colors.primaryContainer,
+                      child: Icon(Icons.open_in_new, color: colors.onPrimaryContainer),
+                    ),
+                    title: Text(link.label, style: Theme.of(context).textTheme.titleMedium),
+                    subtitle: Text(
+                      link.url,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.primary),
+                    ),
+                    trailing: IconButton(
+                      tooltip: 'Copy application link',
+                      onPressed: () => _copyLink(context, link),
+                      icon: const Icon(Icons.copy),
+                    ),
+                    onTap: () => _copyLink(context, link),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+              Text(
+                'Sample URLs shown for offline demo. Replace with verified official portal links before production release.',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
               ),
               const SizedBox(height: 20),
               FilledButton.icon(

@@ -221,6 +221,41 @@ void main() {
       expect(find.text('Senior Transit Fare Concession'), findsOneWidget);
     });
 
+    testWidgets('Opens Scheme Details with department, conditions, documents, and links', (tester) async {
+      final controller = await _createController();
+      await tester.pumpWidget(SeniorHubApp(controller: controller));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Schemes')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Old Age Monthly Pension Scheme'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Scheme Details'), findsOneWidget);
+      expect(find.text('Old Age Monthly Pension Scheme'), findsOneWidget);
+      expect(find.text('Department: Social Welfare Department (Sample)'), findsOneWidget);
+      expect(find.text('Description'), findsOneWidget);
+      expect(find.text('Benefits'), findsOneWidget);
+      expect(find.text('Eligibility'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Conditions'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Conditions'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Official Pension Portal (Sample)'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Required Documents'), findsOneWidget);
+      expect(find.text('Official Application Links'), findsOneWidget);
+      expect(find.text('Official Pension Portal (Sample)'), findsOneWidget);
+    });
+
     testWidgets('Opens Emergency & Medical ID sheet from Home banner', (tester) async {
       final controller = await _createController();
       await tester.pumpWidget(SeniorHubApp(controller: controller));

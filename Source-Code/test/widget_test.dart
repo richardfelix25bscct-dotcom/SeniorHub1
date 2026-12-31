@@ -462,5 +462,50 @@ void main() {
       expect(find.text('Potentially Suitable Schemes'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    test('Tracks completed documents and per-scheme readiness progress', () async {
+      final controller = await _createController();
+      expect(controller.completedDocumentsCount, 0);
+      expect(controller.allRequiredDocumentKeys, containsAll(['Identity Proof', 'Age Proof', 'Address Proof', 'Bank Details']));
+
+      final health2 = controller.schemes.firstWhere((s) => s.id == 'scheme_health_2');
+      expect(controller.schemeDocumentProgress(health2), (0, 2));
+
+      await controller.toggleDocumentCompleted('Identity Proof');
+      await controller.toggleDocumentCompleted('Age Proof');
+      expect(controller.completedDocumentsCount, 2);
+      expect(controller.schemeDocumentProgress(health2), (2, 2));
+
+      await controller.resetCompletedDocuments();
+      expect(controller.completedDocumentsCount, 0);
+    });
+
+    testWidgets('Documents screen marks items complete and updates By Scheme progress', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final controller = await _createController();
+      await tester.pumpWidget(SeniorHubApp(controller: controller));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Documents')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('0 of 4 documents ready'), findsOneWidget);
+      await tester.tap(find.text('Identity Proof'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Age Proof'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('2 of 4 documents ready'), findsOneWidget);
+      expect(find.text('50%'), findsOneWidget);
+
+      await tester.tap(find.text('By Scheme'));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView).first, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      expect(find.text('All Ready'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

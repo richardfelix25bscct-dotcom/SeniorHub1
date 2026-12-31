@@ -6,5 +6,6 @@ abstract final class StorageKeys {
   static const checkIns = 'sh_check_ins_v1';
   static const contacts = 'sh_contacts_v1';
   static const favouriteSchemes = 'sh_favourite_schemes_v1';
+  static const completedDocuments = 'sh_completed_documents_v1';
   static const seeded = 'sh_seeded_v1';
 }

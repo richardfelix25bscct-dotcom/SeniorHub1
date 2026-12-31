@@ -104,6 +104,7 @@ abstract final class AppRoutes {
           settings: routeSettings,
           builder: (_) => DocumentsScreen(
             controller: controller,
+            onOpenTab: onOpenTab,
             showBackButton: true,
           ),
         );

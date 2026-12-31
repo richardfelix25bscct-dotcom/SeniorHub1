@@ -153,24 +153,30 @@ class SchemeDetailScreen extends StatelessWidget {
               const SizedBox(height: 10),
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                   child: Column(
-                    children: localized.requiredDocuments
-                        .map(
-                          (doc) => Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 6),
-                            child: Row(
-                              children: [
-                                Icon(Icons.check_circle_outline, color: colors.primary, size: 22),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(doc, style: Theme.of(context).textTheme.bodyLarge),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                        .toList(),
+                    children: [
+                      for (var i = 0; i < scheme.requiredDocuments.length; i++)
+                        Builder(
+                          builder: (context) {
+                            final docKey = scheme.requiredDocuments[i];
+                            final docLabel = i < localized.requiredDocuments.length
+                                ? localized.requiredDocuments[i]
+                                : s.documentInfo(docKey).$1;
+                            final done = controller.isDocumentCompleted(docKey);
+                            return CheckboxListTile(
+                              controlAffinity: ListTileControlAffinity.leading,
+                              value: done,
+                              title: Text(docLabel, style: Theme.of(context).textTheme.bodyLarge),
+                              secondary: StatusBadge(
+                                label: done ? s.docsReadyBadge : s.docsPendingBadge,
+                                color: done ? colors.primary : colors.onSurfaceVariant,
+                              ),
+                              onChanged: (_) => controller.toggleDocumentCompleted(docKey),
+                            );
+                          },
+                        ),
+                    ],
                   ),
                 ),
               ),

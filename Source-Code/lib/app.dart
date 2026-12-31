@@ -49,7 +49,7 @@ class _SeniorHubAppState extends State<SeniorHubApp> {
           DashboardScreen(controller: controller, onOpenTab: _openTab),
           SchemesScreen(controller: controller, onOpenTab: _openTab),
           EligibilityScreen(controller: controller, onOpenTab: _openTab),
-          DocumentsScreen(controller: controller),
+          DocumentsScreen(controller: controller, onOpenTab: _openTab),
           FavouritesScreen(controller: controller, onOpenTab: _openTab),
         ];
 

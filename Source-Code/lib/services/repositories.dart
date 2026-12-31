@@ -45,6 +45,8 @@ abstract interface class SchemeRepository {
   List<GovernmentScheme> load();
   List<String> loadFavouriteIds();
   Future<void> saveFavouriteIds(List<String> ids);
+  List<String> loadCompletedDocuments();
+  Future<void> saveCompletedDocuments(List<String> keys);
 }
 
 class LocalProfileRepository implements ProfileRepository {
@@ -143,4 +145,11 @@ class LocalSchemeRepository implements SchemeRepository {
   @override
   Future<void> saveFavouriteIds(List<String> ids) =>
       _storage.setStringList(StorageKeys.favouriteSchemes, ids);
+
+  @override
+  List<String> loadCompletedDocuments() => _storage.getStringList(StorageKeys.completedDocuments);
+
+  @override
+  Future<void> saveCompletedDocuments(List<String> keys) =>
+      _storage.setStringList(StorageKeys.completedDocuments, keys);
 }

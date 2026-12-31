@@ -75,6 +75,7 @@ class SeniorHubController extends ChangeNotifier {
   List<CareGuide> _guides = [];
   List<GovernmentScheme> _schemes = [];
   Set<String> _favouriteSchemeIds = {};
+  Set<String> _completedDocKeys = {};
   bool _caregiverUnlocked = false;
   int _idCounter = 100;
 
@@ -92,6 +93,33 @@ class SeniorHubController extends ChangeNotifier {
       _schemes.where((s) => _favouriteSchemeIds.contains(s.id)).toList();
 
   bool isFavouriteScheme(String schemeId) => _favouriteSchemeIds.contains(schemeId);
+
+  Set<String> get completedDocKeys => Set.unmodifiable(_completedDocKeys);
+
+  List<String> get allRequiredDocumentKeys {
+    final seen = <String>{};
+    final ordered = <String>[];
+    for (final scheme in _schemes) {
+      for (final doc in scheme.requiredDocuments) {
+        if (seen.add(doc)) ordered.add(doc);
+      }
+    }
+    return ordered;
+  }
+
+  bool isDocumentCompleted(String docKey) => _completedDocKeys.contains(docKey);
+
+  int get completedDocumentsCount =>
+      allRequiredDocumentKeys.where((doc) => _completedDocKeys.contains(doc)).length;
+
+  int schemesRequiringDocument(String docKey) =>
+      _schemes.where((s) => s.requiredDocuments.contains(docKey)).length;
+
+  (int completed, int total) schemeDocumentProgress(GovernmentScheme scheme) {
+    final total = scheme.requiredDocuments.length;
+    final completed = scheme.requiredDocuments.where(_completedDocKeys.contains).length;
+    return (completed, total);
+  }
 
   bool get isCaregiverUnlocked => !_profile.hasCaregiverPin || _caregiverUnlocked;
 
@@ -210,6 +238,7 @@ class SeniorHubController extends ChangeNotifier {
     _checkIns = _checkInRepo.load();
     _contacts = _contactRepo.load()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     _favouriteSchemeIds = _schemeRepo.loadFavouriteIds().toSet();
+    _completedDocKeys = _schemeRepo.loadCompletedDocuments().toSet();
     notifyListeners();
   }
 
@@ -222,6 +251,7 @@ class SeniorHubController extends ChangeNotifier {
     _checkIns = SeedDataService.checkIns(now);
     _contacts = SeedDataService.contacts();
     _favouriteSchemeIds = {};
+    _completedDocKeys = {};
     _caregiverUnlocked = false;
 
     await _profileRepo.save(_profile);
@@ -231,6 +261,7 @@ class SeniorHubController extends ChangeNotifier {
     await _checkInRepo.save(_checkIns);
     await _contactRepo.save(_contacts);
     await _schemeRepo.saveFavouriteIds([]);
+    await _schemeRepo.saveCompletedDocuments([]);
     await _storage.setBool(StorageKeys.seeded, true);
     notifyListeners();
   }
@@ -565,6 +596,24 @@ class SeniorHubController extends ChangeNotifier {
     }
     _favouriteSchemeIds = next;
     await _schemeRepo.saveFavouriteIds(_favouriteSchemeIds.toList());
+    notifyListeners();
+  }
+
+  Future<void> toggleDocumentCompleted(String docKey) async {
+    final next = Set<String>.from(_completedDocKeys);
+    if (next.contains(docKey)) {
+      next.remove(docKey);
+    } else {
+      next.add(docKey);
+    }
+    _completedDocKeys = next;
+    await _schemeRepo.saveCompletedDocuments(_completedDocKeys.toList());
+    notifyListeners();
+  }
+
+  Future<void> resetCompletedDocuments() async {
+    _completedDocKeys = {};
+    await _schemeRepo.saveCompletedDocuments([]);
     notifyListeners();
   }
 }

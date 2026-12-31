@@ -238,6 +238,47 @@ class AppStrings {
   String get documentsTitle => isTamil ? 'ஆவணங்கள்' : 'Documents';
   String get documentsChecklistHeading => isTamil ? 'திட்ட விண்ணப்ப ஆவணப் பட்டியல்' : 'Scheme Application Checklist';
   String get checklistBadge => isTamil ? 'பட்டியல்' : 'Checklist';
+  String get docsTabChecklist => isTamil ? 'ஆவணப் பட்டியல்' : 'By Document';
+  String get docsTabByScheme => isTamil ? 'திட்ட வாரியாக' : 'By Scheme';
+  String get docsProgressTitle => isTamil ? 'ஆவணத் தயார் நிலை' : 'Document Readiness';
+  String docsProgressCount(int done, int total) => isTamil
+      ? '$total ஆவணங்களில் $done தயார்'
+      : '$done of $total documents ready';
+  String get docsReadyBadge => isTamil ? 'தயார்' : 'Ready';
+  String get docsPendingBadge => isTamil ? 'மீதமுள்ளது' : 'Pending';
+  String get docsAllReadyBadge => isTamil ? 'அனைத்தும் தயார்' : 'All Ready';
+  String docsUsedInSchemes(int count) => isTamil
+      ? '$count திட்டங்களுக்குத் தேவை'
+      : 'Needed for $count ${count == 1 ? 'scheme' : 'schemes'}';
+  String docsSchemeProgress(int done, int total) =>
+      isTamil ? '$done / $total தயார்' : '$done / $total ready';
+  String get resetChecklistButton => isTamil ? 'பட்டியலை மீட்டமை' : 'Reset Checklist';
+  String get resetChecklistTitle => isTamil ? 'ஆவணப் பட்டியலை மீட்டமைக்கவா?' : 'Reset document checklist?';
+  String get resetChecklistMessage => isTamil
+      ? 'அனைத்து தயார் என்று குறிக்கப்பட்ட ஆவணங்களும் அழிக்கப்படும்.'
+      : 'This will uncheck all documents currently marked as completed.';
+  String get docsTip => isTamil
+      ? 'குறிப்பு: ஒரு ஆவணத்தைத் தயார் எனக் குறித்தால், அது தேவைப்படும் அனைத்து திட்டங்களிலும் புதுப்பிக்கப்படும்.'
+      : 'Tip: Marking a document complete updates progress across every scheme that requires it.';
+
+  (String title, String description) documentInfo(String canonicalKey) {
+    if (isTamil) {
+      return switch (canonicalKey) {
+        'Identity Proof' => ('அடையாளச் சான்று', 'மூத்த குடிமக்கள் அட்டை, பாஸ்போர்ட் அல்லது தேசிய அடையாள அட்டை'),
+        'Age Proof' => ('வயதுச் சான்று', 'பிறப்புச் சான்றிதழ் அல்லது பிறந்த தேதி கொண்ட அரசு அடையாள அட்டை'),
+        'Address Proof' => ('முகவரிச் சான்று', 'சமீபத்திய மின்சார/நீர் கட்டண ரசீது, வாடகை ஒப்பந்தம் அல்லது வங்கி அறிக்கை'),
+        'Bank Details' => ('வங்கி விவரங்கள்', 'நேரடி பணப் பரிமாற்றத்திற்கான வங்கி கணக்கு பாஸ்புக் நகல்'),
+        _ => (canonicalKey, 'திட்ட விண்ணப்பத்திற்குத் தேவையான சான்று'),
+      };
+    }
+    return switch (canonicalKey) {
+      'Identity Proof' => ('Identity Proof', 'Senior citizen ID, passport, or national ID card'),
+      'Age Proof' => ('Age Proof', 'Birth certificate or official ID showing date of birth'),
+      'Address Proof' => ('Address Proof', 'Recent utility bill, lease, or bank statement'),
+      'Bank Details' => ('Bank Details', 'Account passbook copy for direct benefit transfers'),
+      _ => (canonicalKey, 'Required proof for scheme applications'),
+    };
+  }
 
   List<(String, String)> get documentChecklist => isTamil
       ? const [
